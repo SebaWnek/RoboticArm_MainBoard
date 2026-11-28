@@ -43,11 +43,11 @@ UINT UserCode_SNTP_Start(NX_IP *ip_ptr, NX_PACKET_POOL *packet_pool_ptr)
   status = Resolve_SNTP_Server(ip_ptr, &server_address);
   if (status != NX_SUCCESS)
   {
-    printf("SNTP server DNS lookup failed: %u\n", status);
+	  DEBUG_PRINTF("SNTP server DNS lookup failed: %u\n", status);
     return status;
   }
 
-  printf("SNTP server resolved: %lu.%lu.%lu.%lu\n",
+  DEBUG_PRINTF("SNTP server resolved: %lu.%lu.%lu.%lu\n",
          (server_address >> 24) & 0xFFU,
          (server_address >> 16) & 0xFFU,
          (server_address >> 8) & 0xFFU,
@@ -62,7 +62,7 @@ UINT UserCode_SNTP_Start(NX_IP *ip_ptr, NX_PACKET_POOL *packet_pool_ptr)
                                 NX_NULL);
   if (status != NX_SUCCESS)
   {
-    printf("SNTP client creation failed: %u\n", status);
+	  DEBUG_PRINTF("SNTP client creation failed: %u\n", status);
     return status;
   }
 
@@ -79,13 +79,13 @@ UINT UserCode_SNTP_Start(NX_IP *ip_ptr, NX_PACKET_POOL *packet_pool_ptr)
 
   if (status != NX_SUCCESS)
   {
-    printf("SNTP client startup failed: %u\n", status);
+	  DEBUG_PRINTF("SNTP client startup failed: %u\n", status);
     nx_sntp_client_delete(&sntp_client);
     return status;
   }
 
   sntp_started = 1U;
-  printf("SNTP client started; waiting for the first valid time response\n");
+  DEBUG_PRINTF("SNTP client started; waiting for the first valid time response\n");
   return NX_SUCCESS;
 }
 
@@ -207,23 +207,23 @@ static VOID SNTP_Time_Update_Notify(NX_SNTP_TIME_MESSAGE *time_message,
   status = NTP_Time_To_RTC(local_time, &rtc_time, &rtc_date);
   if (status != NX_SUCCESS)
   {
-    printf("SNTP time is outside the supported RTC calendar range\n");
+	  DEBUG_PRINTF("SNTP time is outside the supported RTC calendar range\n");
     return;
   }
 
   if (HAL_RTC_SetTime(&hrtc, &rtc_time, RTC_FORMAT_BIN) != HAL_OK)
   {
-    printf("Failed to set RTC time from SNTP\n");
+	  DEBUG_PRINTF("Failed to set RTC time from SNTP\n");
     return;
   }
 
   if (HAL_RTC_SetDate(&hrtc, &rtc_date, RTC_FORMAT_BIN) != HAL_OK)
   {
-    printf("Failed to set RTC date from SNTP\n");
+	  DEBUG_PRINTF("Failed to set RTC date from SNTP\n");
     return;
   }
 
-  printf("RTC synchronized to UTC: %04u-%02u-%02u %02u:%02u:%02u\n",
+  DEBUG_PRINTF("RTC synchronized to UTC: %04u-%02u-%02u %02u:%02u:%02u\n",
          (unsigned int)(2000U + rtc_date.Year),
          (unsigned int)rtc_date.Month,
          (unsigned int)rtc_date.Date,

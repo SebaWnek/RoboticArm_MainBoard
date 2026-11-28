@@ -37,7 +37,8 @@ Shared/Src/helpers.o: \
  ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
  ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo.h \
  ../Core/Inc/stm32h7xx_nucleo_conf.h \
- ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h
+ ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
 ../Core/Inc/main.h:
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
@@ -76,3 +77,4 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
 ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo.h:
 ../Core/Inc/stm32h7xx_nucleo_conf.h:
 ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:

@@ -45,6 +45,7 @@ MEMORY
 {
 FLASH (rx)     : ORIGIN = 0x08100000, LENGTH = 1024K
 RAM (xrw)      : ORIGIN = 0x10000000, LENGTH = 288K
+IPC_RAM (xrw)  : ORIGIN = 0x38000000, LENGTH = 4K
 }
 
 /* Define output sections */
@@ -161,7 +162,20 @@ SECTIONS
     . = ALIGN(8);
   } >RAM
 
+  .ipc_shared (NOLOAD) :
+  {
+    . = ALIGN(32);
+    __ipc_start__ = .;
 
+    KEEP(*(.ipc_shared))
+
+    . = ALIGN(32);
+    __ipc_end__ = .;
+
+  } > IPC_RAM
+
+ASSERT(SIZEOF(.ipc_shared) <= LENGTH(IPC_RAM),
+       "IPC memory region overflow!")
 
   /* Remove information from the standard libraries */
   /DISCARD/ :

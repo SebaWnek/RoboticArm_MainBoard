@@ -54,7 +54,10 @@ NetXDuo/App/app_netxduo.o: ../NetXDuo/App/app_netxduo.c \
  ../Core/Inc/stm32h7xx_nucleo_conf.h \
  ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/sntp_service.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/sntp_service.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h
 ../NetXDuo/App/app_netxduo.h:
 ../../Middlewares/ST/netxduo/common/inc/nx_api.h:
 ../../Middlewares/ST/threadx/ports/cortex_m7/gnu/inc/tx_port.h:
@@ -112,4 +115,7 @@ NetXDuo/App/app_netxduo.o: ../NetXDuo/App/app_netxduo.c \
 ../Core/Inc/stm32h7xx_nucleo_conf.h:
 ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/sntp_service.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h:

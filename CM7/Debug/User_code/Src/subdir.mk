@@ -5,13 +5,25 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../User_code/Src/sntp_service.c 
+../User_code/Src/dispatcher.c \
+../User_code/Src/ipc.c \
+../User_code/Src/sntp_service.c \
+../User_code/Src/test.c \
+../User_code/Src/udp.c 
 
 OBJS += \
-./User_code/Src/sntp_service.o 
+./User_code/Src/dispatcher.o \
+./User_code/Src/ipc.o \
+./User_code/Src/sntp_service.o \
+./User_code/Src/test.o \
+./User_code/Src/udp.o 
 
 C_DEPS += \
-./User_code/Src/sntp_service.d 
+./User_code/Src/dispatcher.d \
+./User_code/Src/ipc.d \
+./User_code/Src/sntp_service.d \
+./User_code/Src/test.d \
+./User_code/Src/udp.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +33,7 @@ User_code/Src/%.o User_code/Src/%.su User_code/Src/%.cyclo: ../User_code/Src/%.c
 clean: clean-User_code-2f-Src
 
 clean-User_code-2f-Src:
-	-$(RM) ./User_code/Src/sntp_service.cyclo ./User_code/Src/sntp_service.d ./User_code/Src/sntp_service.o ./User_code/Src/sntp_service.su
+	-$(RM) ./User_code/Src/dispatcher.cyclo ./User_code/Src/dispatcher.d ./User_code/Src/dispatcher.o ./User_code/Src/dispatcher.su ./User_code/Src/ipc.cyclo ./User_code/Src/ipc.d ./User_code/Src/ipc.o ./User_code/Src/ipc.su ./User_code/Src/sntp_service.cyclo ./User_code/Src/sntp_service.d ./User_code/Src/sntp_service.o ./User_code/Src/sntp_service.su ./User_code/Src/test.cyclo ./User_code/Src/test.d ./User_code/Src/test.o ./User_code/Src/test.su ./User_code/Src/udp.cyclo ./User_code/Src/udp.d ./User_code/Src/udp.o ./User_code/Src/udp.su
 
 .PHONY: clean-User_code-2f-Src
 

@@ -5,7 +5,23 @@
 #ifndef SHARED_MEMORY_H
 #define SHARED_MEMORY_H
 
+#include <stdint.h>
 
+typedef struct SharedMemory {
+    volatile uint32_t initialized;
+    struct {
+		volatile uint32_t command;
+		volatile uint32_t data[4]; // @TODO: Change to final structure
+	} cm7_to_cm4;
+	struct {
+		volatile uint32_t command;
+		volatile uint32_t data[4]; // @TODO: Change to final structure
+	} cm4_to_cm7;
+} IPC_Data;
 
+extern volatile IPC_Data ipc_data;
+
+void shared_memory_init(void);
+void shared_memory_wait_for_init(void);
 
 #endif /* SHARED_MEMORY_H */

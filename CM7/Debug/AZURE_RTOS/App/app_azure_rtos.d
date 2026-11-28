@@ -47,7 +47,12 @@ AZURE_RTOS/App/app_azure_rtos.o: ../AZURE_RTOS/App/app_azure_rtos.c \
  ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim.h \
  ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h \
  ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h \
- ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h
+ ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
+ ../Core/Inc/main.h ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo.h \
+ ../Core/Inc/stm32h7xx_nucleo_conf.h \
+ ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h
 ../AZURE_RTOS/App/app_azure_rtos.h:
 ../AZURE_RTOS/App/app_azure_rtos_config.h:
 ../Core/Inc/app_threadx.h:
@@ -99,3 +104,9 @@ AZURE_RTOS/App/app_azure_rtos.o: ../AZURE_RTOS/App/app_azure_rtos.c \
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h:
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h:
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h:
+../Core/Inc/main.h:
+../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo.h:
+../Core/Inc/stm32h7xx_nucleo_conf.h:
+../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:

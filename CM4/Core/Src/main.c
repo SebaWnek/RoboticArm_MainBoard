@@ -23,6 +23,8 @@
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
 #include "stm32h7xx.h"
+#include "shared_memory.h"
+#include "ipc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +48,6 @@
 #endif /* DUAL_CORE_BOOT_SYNC_SEQUENCE */
 
 
-
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -62,6 +63,7 @@ TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim4;
 TIM_HandleTypeDef htim7;
 TIM_HandleTypeDef htim8;
+TIM_HandleTypeDef htim17;
 
 UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart3;
@@ -82,6 +84,7 @@ static void MX_TIM1_Init(void);
 static void MX_TIM8_Init(void);
 static void MX_TIM4_Init(void);
 static void MX_TIM7_Init(void);
+static void MX_TIM17_Init(void);
 /* USER CODE BEGIN PFP */
 void UART3_WriteChar(char c);
 void UART3_WriteBuffer(const char *data, int len);
@@ -142,6 +145,7 @@ int main(void)
   MX_TIM8_Init();
   MX_TIM4_Init();
   MX_TIM7_Init();
+  MX_TIM17_Init();
   /* USER CODE BEGIN 2 */
 
   /* Start PWM signals for Servos */
@@ -156,7 +160,7 @@ int main(void)
   /* Signal that CM4 has initialized and is ready */
   //printf("CM4: Initialized!\n");
   HAL_Delay(10); // So both cores don't write to UART at the same time
-  printf("CM4: Initialized!\n");
+  DEBUG_PRINTF("CM4: Initialized!\n");
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -167,13 +171,25 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 	  __WFI();
-	  if (events & EVT_TIM7_UPDATE) {
-		  events &= ~EVT_TIM7_UPDATE;
-		  // @TODO: Get new data and calculate PID
-	  }
-	  else if (events & EVT_HSEM_RELEASE) {
-		  events &= ~EVT_HSEM_RELEASE;
-		  // @TODO: M7 sent new data, read it and update the control loop
+	  switch (events)
+	  {
+		  case EVT_TIM7_UPDATE:
+			  events &= ~EVT_TIM7_UPDATE;
+			  // @TODO: Get new data and calculate PID
+			  break;
+		  case EVT_HSEM_RELEASE:
+			  events &= ~EVT_HSEM_RELEASE;
+			  // DEBUG_PRINTF("CM4: Received data from CM7\n");
+			  process_ipc_event(); // Process the IPC event received from CM7
+			  break;
+		  case EVT_TIM17_UPDATE:
+			  events &= ~EVT_TIM17_UPDATE;
+			  // DEBUG_PRINTF("CM4: Sending data to CM7\n");
+			  // @TODO: Send data to CM7 via shared memory and signal the event
+			  break;
+		  default:
+			  DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", events);
+			  break;
 	  }
   }
   /* USER CODE END 3 */
@@ -516,6 +532,38 @@ static void MX_TIM8_Init(void)
 }
 
 /**
+  * @brief TIM17 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM17_Init(void)
+{
+
+  /* USER CODE BEGIN TIM17_Init 0 */
+
+  /* USER CODE END TIM17_Init 0 */
+
+  /* USER CODE BEGIN TIM17_Init 1 */
+
+  /* USER CODE END TIM17_Init 1 */
+  htim17.Instance = TIM17;
+  htim17.Init.Prescaler = 399;
+  htim17.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim17.Init.Period = 59999;
+  htim17.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim17.Init.RepetitionCounter = 0;
+  htim17.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim17) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM17_Init 2 */
+
+  /* USER CODE END TIM17_Init 2 */
+
+}
+
+/**
   * @brief UART4 Initialization Function
   * @param None
   * @retval None
@@ -644,6 +692,16 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+void HAL_HSEM_FreeCallback(uint32_t SemMask)
+{
+	if(SemMask & __HAL_HSEM_SEMID_TO_MASK(HSEM_ID_11))
+	{
+		// Wake the CM4 main loop to process data from CM7.
+		events |= EVT_HSEM_RELEASE;
+	}
+}
+
 void UART3_WriteChar(char c)
 {
     /* Wait until TX register is empty */

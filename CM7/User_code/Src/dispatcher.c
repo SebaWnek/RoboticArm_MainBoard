@@ -1,0 +1,57 @@
+#include "dispatcher.h"
+#include "main.h"
+#include "tx_api.h"
+#include "test.h"
+#include "udp.h"
+
+void invoke(message_data_t *message);
+
+/**
+ * @brief  Dispatcher thread entry. Dispatches messages received from the UDP socket to the appropriate handler.
+ * @param empty: Unused
+ * @retval none
+ */
+VOID dispatcher_thread_entry(ULONG empty)
+{
+	while (1)
+	{
+		message_data_t message_data;
+		tx_queue_receive(&dispatcher_queue, &message_data, TX_WAIT_FOREVER);
+		invoke(&message_data);
+	}
+}
+
+/**
+ * @brief  Emergency invoke. Invokes the appropriate handler for an emergency message without waiting in the queue.
+ * Can handle only 15 bytes of data, as the first byte is reserved for the emergency function code.
+ * Should be used only for simple and important messages that need to be invoked ASAP, such as emergency stop or reset commands.
+ * @param message: Pointer to the emergency message data.
+ * @retval none
+ */
+void emergency_invoke(message_data_t *message)
+{
+	message_data_t message_forward;
+	uint8_t *message_pointer = (uint8_t *)message + 1; // Skip the emergency byte
+	memcpy(&message_forward, message_pointer, sizeof(message_forward));
+	invoke(&message_forward);
+}
+
+/**
+ * @brief  Invoke. Invokes the appropriate handler for a message based on its function code.
+ * @param message: Pointer to the message data.
+ * @retval none
+ */
+void invoke(message_data_t *message)
+{
+	switch (message->function_code)
+	{
+		case LED_TOGGLE:
+			led_toggle(message);
+			break;
+		default:
+			DEBUG_PRINTF("Unknown function code: %d\n", message->function_code);
+			uint8_t return_message[2] = {(uint8_t)UNKNOWN_FUNCTION, message->function_code};
+			Udp_Send(return_message, sizeof(return_message));
+			break;
+	}
+}

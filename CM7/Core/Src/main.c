@@ -28,6 +28,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
+#include "shared_memory.h"
+#include "ipc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,6 +51,7 @@
 #define HSEM_ID_0 (0U) /* HW semaphore 0*/
 #endif
 #endif /* DUAL_CORE_BOOT_SYNC_SEQUENCE */
+
 
 /* USER CODE END PD */
 
@@ -115,6 +118,20 @@ static void MPU_Config(void)
   mpu_region.Number = MPU_REGION_NUMBER0;
   mpu_region.BaseAddress = 0x30000000UL;
   mpu_region.Size = MPU_REGION_SIZE_128KB;
+  mpu_region.SubRegionDisable = 0x00U;
+  mpu_region.TypeExtField = MPU_TEX_LEVEL1;
+  mpu_region.AccessPermission = MPU_REGION_FULL_ACCESS;
+  mpu_region.DisableExec = MPU_INSTRUCTION_ACCESS_DISABLE;
+  mpu_region.IsShareable = MPU_ACCESS_SHAREABLE;
+  mpu_region.IsCacheable = MPU_ACCESS_NOT_CACHEABLE;
+  mpu_region.IsBufferable = MPU_ACCESS_NOT_BUFFERABLE;
+  HAL_MPU_ConfigRegion(&mpu_region);
+
+  /* Keep the SRAM4 IPC window coherent between CM7 and CM4. */
+  mpu_region.Enable = MPU_REGION_ENABLE;
+  mpu_region.Number = MPU_REGION_NUMBER1;
+  mpu_region.BaseAddress = 0x38000000UL;
+  mpu_region.Size = MPU_REGION_SIZE_4KB;
   mpu_region.SubRegionDisable = 0x00U;
   mpu_region.TypeExtField = MPU_TEX_LEVEL1;
   mpu_region.AccessPermission = MPU_REGION_FULL_ACCESS;
@@ -208,6 +225,8 @@ Error_Handler();
   MX_UART4_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
+
+  shared_memory_init();
   /* printf is retargeted to USART3 in _write(); initialize it before use. */
   MX_USART3_UART_Init();
 
@@ -221,7 +240,7 @@ Error_Handler();
   HAL_GPIO_WritePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(LED_RED_GPIO_Port, LED_RED_Pin, GPIO_PIN_RESET);
   HAL_GPIO_WritePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin, GPIO_PIN_RESET);
-  printf("CM7: Initialized!\n");
+  DEBUG_PRINTF("CM7: Initialized!\n");
   /* USER CODE END 2 */
 
   /* Initialize USER push-button, will be used to trigger an interrupt each time it's pressed.*/
@@ -614,8 +633,14 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-/* Reproduce the reported direct-SMPS/VOS0/480 MHz startup experiment. */
-
+void HAL_HSEM_FreeCallback(uint32_t SemMask)
+{
+	if(SemMask & __HAL_HSEM_SEMID_TO_MASK(HSEM_ID_10))
+	{
+		// Release the semaphore to unblock the IPC thread
+		tx_semaphore_put(&ipc_semaphore);
+	}
+}
 
 // Override the default _write function to use UART for printf output
 int _write(int file, char *ptr, int len)

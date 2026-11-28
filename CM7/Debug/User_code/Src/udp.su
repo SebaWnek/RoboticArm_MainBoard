@@ -1,0 +1,2 @@
+../User_code/Src/udp.c:12:6:Udp_Send	24	static
+../User_code/Src/udp.c:26:6:Udp_SendToServer	48	static

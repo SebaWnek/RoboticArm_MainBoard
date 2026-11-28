@@ -1,21 +1,21 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
-  * @file    app_netxduo.c
-  * @author  MCD Application Team
-  * @brief   NetXDuo applicative file
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
+ ******************************************************************************
+ * @file    app_netxduo.c
+ * @author  MCD Application Team
+ * @brief   NetXDuo applicative file
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright (c) 2026 STMicroelectronics.
+ * All rights reserved.
+ *
+ * This software is licensed under terms that can be found in the LICENSE file
+ * in the root directory of this software component.
+ * If no LICENSE file comes with this software, it is provided AS-IS.
+ *
+ ******************************************************************************
+ */
 
 /* USER CODE END Header */
 
@@ -31,6 +31,9 @@
 /* USER CODE BEGIN Includes */
 #include "main.h"
 #include "sntp_service.h"
+#include "udp.h"
+#include "dispatcher.h"
+#include "string.h"
 
 /* USER CODE END Includes */
 
@@ -41,10 +44,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define UDP_SERVER_PORT          8000U
-#define UDP_SOCKET_QUEUE_DEPTH   8U
-#define UDP_TEST_DESTINATION     IP_ADDRESS(192, 168, 1, 174)
-#define UDP_TEST_DESTINATION_PORT 58898U
+#define UDP_SERVER_PORT 8000U
+#define UDP_SOCKET_QUEUE_DEPTH 8U
 
 /* USER CODE END PD */
 
@@ -226,11 +227,11 @@ UINT MX_NetXDuo_Init(VOID *memory_ptr)
 static VOID ip_address_change_notify_callback(NX_IP *ip_instance, VOID *ptr)
 {
   /* USER CODE BEGIN ip_address_change_notify_callback */
-  NX_PARAMETER_NOT_USED(ip_instance);
-  NX_PARAMETER_NOT_USED(ptr);
+	NX_PARAMETER_NOT_USED(ip_instance);
+	NX_PARAMETER_NOT_USED(ptr);
 
-  /* Wake the app thread; it checks the current address after the notification. */
-  tx_semaphore_put(&DHCPSemaphore);
+	/* Wake the app thread; it checks the current address after the notification. */
+	tx_semaphore_put(&DHCPSemaphore);
   /* USER CODE END ip_address_change_notify_callback */
 }
 
@@ -247,17 +248,17 @@ static VOID nx_app_thread_entry (ULONG thread_input)
   UINT ret = NX_SUCCESS;
 
   /* USER CODE BEGIN Nx_App_Thread_Entry 1 */
-  /*
-   * CubeMX's generated semaphore wait below is unconditional. Seed the
-   * semaphore so the app can poll the IP address after DHCP is started,
-   * instead of depending on the address-change notification to wake it.
-   */
-  ret = tx_semaphore_put(&DHCPSemaphore);
-  if (ret != TX_SUCCESS)
-  {
-    printf("Could not release DHCP startup wait: %u\n", ret);
-    return;
-  }
+	/*
+	 * CubeMX's generated semaphore wait below is unconditional. Seed the
+	 * semaphore so the app can poll the IP address after DHCP is started,
+	 * instead of depending on the address-change notification to wake it.
+	 */
+	ret = tx_semaphore_put(&DHCPSemaphore);
+	if (ret != TX_SUCCESS)
+	{
+		DEBUG_PRINTF("Could not release DHCP startup wait: %u\n", ret);
+		return;
+	}
   /* USER CODE END Nx_App_Thread_Entry 1 */
 
   /* register the IP address change callback */
@@ -265,8 +266,8 @@ static VOID nx_app_thread_entry (ULONG thread_input)
   if (ret != NX_SUCCESS)
   {
     /* USER CODE BEGIN IP address change callback error */
-    printf("IP address callback registration failed: %u\n", ret);
-    return;
+		DEBUG_PRINTF("IP address callback registration failed: %u\n", ret);
+		return;
     /* USER CODE END IP address change callback error */
   }
 
@@ -275,8 +276,8 @@ static VOID nx_app_thread_entry (ULONG thread_input)
   if (ret != NX_SUCCESS)
   {
     /* USER CODE BEGIN DHCP client start error */
-    printf("DHCP client start failed: %u\n", ret);
-    return;
+		DEBUG_PRINTF("DHCP client start failed: %u\n", ret);
+		return;
     /* USER CODE END DHCP client start error */
   }
   printf("Looking for DHCP server ..\n");
@@ -284,145 +285,177 @@ static VOID nx_app_thread_entry (ULONG thread_input)
   if(tx_semaphore_get(&DHCPSemaphore, TX_WAIT_FOREVER) != TX_SUCCESS)
   {
     /* USER CODE BEGIN DHCPSemaphore get error */
-    printf("Failed waiting for DHCP address notification\n");
-    return;
+		DEBUG_PRINTF("Failed waiting for DHCP address notification\n");
+		return;
     /* USER CODE END DHCPSemaphore get error */
   }
 
   /* USER CODE BEGIN Nx_App_Thread_Entry 2 */
-  NX_UDP_SOCKET udp_socket;
-  ULONG ip_address;
-  ULONG network_mask;
-  NX_PACKET *packet;
-  ULONG packet_length = 0U;
-  ULONG dhcp_wait_seconds = 0U;
+	ULONG ip_address;
+	ULONG network_mask;
+	NX_PACKET *packet;
+	ULONG packet_length = 0U;
+	ULONG dhcp_wait_seconds = 0U;
+	ULONG sender_ip;
+	UINT sender_port;
 
-  printf("Polling for DHCP address...\n");
-  for (;;)
-  {
-    ret = nx_ip_address_get(&NetXDuoEthIpInstance, &ip_address, &network_mask);
-    if (ret != NX_SUCCESS)
-    {
-      printf("Could not read DHCP address: %u\n", ret);
-      return;
-    }
+	DEBUG_PRINTF("Polling for DHCP address...\n");
+	for (;;)
+	{
+		ret = nx_ip_address_get(&NetXDuoEthIpInstance, &ip_address, &network_mask);
+		if (ret != NX_SUCCESS)
+		{
+			DEBUG_PRINTF("Could not read DHCP address: %u\n", ret);
+			return;
+		}
 
-    if (ip_address != IP_ADDRESS(0, 0, 0, 0))
-    {
-      break;
-    }
+		if (ip_address != IP_ADDRESS(0, 0, 0, 0))
+		{
+			break;
+		}
 
-    tx_thread_sleep(TX_TIMER_TICKS_PER_SECOND);
-    dhcp_wait_seconds++;
-    if ((dhcp_wait_seconds % 5U) == 0U)
-    {
-      printf("Still waiting for DHCP lease (%lu s)\n", dhcp_wait_seconds);
-    }
-  }
+		tx_thread_sleep(TX_TIMER_TICKS_PER_SECOND);
+		dhcp_wait_seconds++;
+		if ((dhcp_wait_seconds % 5U) == 0U)
+		{
+			DEBUG_PRINTF("Still waiting for DHCP lease (%lu s)\n", dhcp_wait_seconds);
+		}
+	}
 
-  printf("DHCP address acquired: ");
-  Printf_IP_Address(ip_address);
+	DEBUG_PRINTF("DHCP address acquired: ");
+	Printf_IP_Address(ip_address);
 
-  ret = UserCode_SNTP_Start(&NetXDuoEthIpInstance, &NxAppPool);
-  if (ret != NX_SUCCESS)
-  {
-    printf("SNTP startup failed; RTC will remain unsynchronized: %u\n", ret);
-  }
+	ret = UserCode_SNTP_Start(&NetXDuoEthIpInstance, &NxAppPool);
+	if (ret != NX_SUCCESS)
+	{
+		DEBUG_PRINTF("SNTP startup failed; RTC will remain unsynchronized: %u\n", ret);
+	}
 
-  ret = nx_udp_socket_create(&NetXDuoEthIpInstance,
-                             &udp_socket,
-                             "UDP Server Socket",
-                             NX_IP_NORMAL,
-                             NX_FRAGMENT_OKAY,
-                             NX_IP_TIME_TO_LIVE,
-                             UDP_SOCKET_QUEUE_DEPTH);
-  if (ret != NX_SUCCESS)
-  {
-    printf("UDP socket creation failed: %u\n", ret);
-    return;
-  }
+	ret = nx_udp_socket_create(&NetXDuoEthIpInstance,
+							   &udp_socket,
+							   "UDP Server Socket",
+							   NX_IP_NORMAL,
+							   NX_FRAGMENT_OKAY,
+							   NX_IP_TIME_TO_LIVE,
+							   UDP_SOCKET_QUEUE_DEPTH);
+	if (ret != NX_SUCCESS)
+	{
+		DEBUG_PRINTF("UDP socket creation failed: %u\n", ret);
+		return;
+	}
 
-  ret = nx_udp_socket_bind(&udp_socket, UDP_SERVER_PORT, TX_WAIT_FOREVER);
-  if (ret != NX_SUCCESS)
-  {
-    printf("UDP socket bind failed: %u\n", ret);
-    nx_udp_socket_delete(&udp_socket);
-    return;
-  }
+	ret = nx_udp_socket_bind(&udp_socket, UDP_SERVER_PORT, TX_WAIT_FOREVER);
+	if (ret != NX_SUCCESS)
+	{
+		DEBUG_PRINTF("UDP socket bind failed: %u\n", ret);
+		nx_udp_socket_delete(&udp_socket);
+		return;
+	}
 
-  printf("UDP server listening on port %u\n", UDP_SERVER_PORT);
+	DEBUG_PRINTF("UDP server listening on port %u\n", UDP_SERVER_PORT);
 
-  {
-    static const UCHAR test_message[] = "NetX Duo UDP test from STM32";
-    NX_PACKET *tx_packet = NX_NULL;
+	while (1)
+	{
+		ret = nx_udp_socket_receive(&udp_socket, &packet, TX_WAIT_FOREVER);
 
-    ret = nx_packet_allocate(&NxAppPool, &tx_packet, NX_UDP_PACKET, TX_WAIT_FOREVER);
-    if (ret == NX_SUCCESS)
-    {
-      ret = nx_packet_data_append(tx_packet,
-                                  (VOID *)test_message,
-                                  sizeof(test_message) - 1U,
-                                  &NxAppPool,
-                                  TX_WAIT_FOREVER);
-      if (ret == NX_SUCCESS)
-      {
-        ret = nx_udp_socket_send(&udp_socket,
-                                 tx_packet,
-                                 UDP_TEST_DESTINATION,
-                                 UDP_TEST_DESTINATION_PORT);
-        if (ret == NX_SUCCESS)
-        {
-          tx_packet = NX_NULL; /* Ownership passes to NetX on successful send. */
-        }
-      }
+		if (ret != NX_SUCCESS)
+		{
+			DEBUG_PRINTF("UDP receive failed: %u\n", ret);
+			continue;
+		}
 
-      if (tx_packet != NX_NULL)
-      {
-        nx_packet_release(tx_packet);
-      }
-    }
+		if (saved_destination_available == 0U)
+		{
+			ret = nx_udp_source_extract(packet, &sender_ip, &sender_port);
+			if (ret == NX_SUCCESS)
+			{
+				saved_destination_ip = sender_ip;
+				saved_destination_port = sender_port;
+				/* Set last so readers that see this flag also see the stored endpoint. */
+				saved_destination_available = 1U;
+				DEBUG_PRINTF("Captured UDP peer %lu.%lu.%lu.%lu:%u\n",
+							 (sender_ip >> 24) & 0xFFU,
+							 (sender_ip >> 16) & 0xFFU,
+							 (sender_ip >> 8) & 0xFFU,
+							 sender_ip & 0xFFU,
+							 sender_port);
+			}
+			else
+			{
+				DEBUG_PRINTF("Could not extract UDP peer: %u\n", ret);
+			}
+		}
 
-    if (ret == NX_SUCCESS)
-    {
-      printf("One UDP test packet sent to 192.168.1.174:%u\n", UDP_TEST_DESTINATION_PORT);
-    }
-    else
-    {
-      printf("UDP test send failed: %u\n", ret);
-    }
-  }
+		if (ret == NX_SUCCESS)
+		{
+			ret = nx_packet_length_get(packet, &packet_length);
+			if (ret != NX_SUCCESS)
+			{
+				DEBUG_PRINTF("UDP packet length query failed: %u\n", ret);
+			}
+			else if (packet_length == 0U)
+			{
+				DEBUG_PRINTF("Received empty UDP packet\n");
+				// Sent NACK to indicate that the packet was empty and not processed.
+				Udp_Send((const uint8_t[]){NACK}, 1U);
+			}
+			else
+			{
+				message_data_t message_data = {0};
+				DEBUG_PRINTF("UDP packet received (%lu bytes)\n", packet_length);
+				uint8_t function_code = packet->nx_packet_prepend_ptr[0];
 
-  while (1)
-  {
-    ret = nx_udp_socket_receive(&udp_socket, &packet, TX_WAIT_FOREVER);
+				if (packet_length > sizeof message_data)
+				{
+					DEBUG_PRINTF("UDP message too long: %lu\n", packet_length);
+				}
+				else
+				{
+					memcpy(&message_data, packet->nx_packet_prepend_ptr, packet_length);
 
-    if (ret != NX_SUCCESS)
-    {
-      printf("UDP receive failed: %u\n", ret);
-      continue;
-    }
+					// If the function code is EMERGENCY, invoke the emergency handler directly
+					if (function_code == EMERGENCY)
+					{
+						emergency_invoke(&message_data);
+					}
 
-    ret = nx_packet_length_get(packet, &packet_length);
-    if (ret == NX_SUCCESS)
-    {
-      printf("UDP packet received (%lu bytes)\n", packet_length);
-    }
-    else
-    {
-      printf("UDP packet length query failed: %u\n", ret);
-    }
-    nx_packet_release(packet);
-  }
+					else
+					{
+						ret = tx_queue_send(&dispatcher_queue, &message_data, TX_NO_WAIT);
+						if (ret != TX_SUCCESS)
+						{
+							DEBUG_PRINTF("Dispatcher queue send failed: %u\n", ret);
+						}
+					}
+				}
+
+				// Acknowledge the packet by sending a reply to the sender.
+				// Two-byte ACK: marker 'A', then the acknowledged function code.
+				uint8_t reply[2] = {ACK, function_code};
+				reply[1] = packet->nx_packet_prepend_ptr[0];
+				ret = Udp_Send(reply, sizeof(reply));
+				if (ret != NX_SUCCESS)
+				{
+					DEBUG_PRINTF("UDP ACK send failed: %u\n", ret);
+				}
+			}
+		}
+		else
+		{
+			DEBUG_PRINTF("UDP packet length query failed: %u\n", ret);
+		}
+		nx_packet_release(packet);
+	}
   /* USER CODE END Nx_App_Thread_Entry 2 */
 
 }
 /* USER CODE BEGIN 2 */
 static inline void Printf_IP_Address(ULONG ip_address)
 {
-	printf("IP Address: %lu.%lu.%lu.%lu\n",
-		   (ip_address >> 24) & 0xFF,
-		   (ip_address >> 16) & 0xFF,
-		   (ip_address >> 8) & 0xFF,
-		   ip_address & 0xFF);
+	DEBUG_PRINTF("IP Address: %lu.%lu.%lu.%lu\n",
+				 (ip_address >> 24) & 0xFF,
+				 (ip_address >> 16) & 0xFF,
+				 (ip_address >> 8) & 0xFF,
+				 ip_address & 0xFF);
 }
 /* USER CODE END 2 */

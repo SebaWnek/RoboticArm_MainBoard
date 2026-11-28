@@ -34,6 +34,7 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stm32h7xx_hal.h"
+#include "debug_printf.h"
 
 /* USER CODE END Includes */
 
@@ -96,6 +97,7 @@ void MX_UART4_Init(void);
 
 #define EVT_TIM7_UPDATE 0x00000001U
 #define EVT_HSEM_RELEASE 0x00000002U
+#define EVT_TIM17_UPDATE 0x00000004U
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

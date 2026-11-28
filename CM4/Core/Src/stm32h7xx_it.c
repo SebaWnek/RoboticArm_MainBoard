@@ -58,6 +58,7 @@
 extern DMA_HandleTypeDef hdma_usart3_tx;
 extern FDCAN_HandleTypeDef hfdcan1;
 extern TIM_HandleTypeDef htim7;
+extern TIM_HandleTypeDef htim17;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -230,6 +231,20 @@ void TIM7_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles TIM17 global interrupt.
+  */
+void TIM17_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM17_IRQn 0 */
+
+  /* USER CODE END TIM17_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim17);
+  /* USER CODE BEGIN TIM17_IRQn 1 */
+
+  /* USER CODE END TIM17_IRQn 1 */
+}
+
+/**
   * @brief This function handles HSEM2 global interrupt.
   */
 void HSEM2_IRQHandler(void)
@@ -239,7 +254,7 @@ void HSEM2_IRQHandler(void)
   /* USER CODE END HSEM2_IRQn 0 */
   HAL_HSEM_IRQHandler();
   /* USER CODE BEGIN HSEM2_IRQn 1 */
-  events |= EVT_HSEM_RELEASE;
+
   /* USER CODE END HSEM2_IRQn 1 */
 }
 
