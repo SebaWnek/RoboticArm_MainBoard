@@ -5,13 +5,22 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../User_code/Src/ipc.c 
+../User_code/Src/fdcan.c \
+../User_code/Src/ipc.c \
+../User_code/Src/message_sender.c \
+../User_code/Src/motors.c 
 
 OBJS += \
-./User_code/Src/ipc.o 
+./User_code/Src/fdcan.o \
+./User_code/Src/ipc.o \
+./User_code/Src/message_sender.o \
+./User_code/Src/motors.o 
 
 C_DEPS += \
-./User_code/Src/ipc.d 
+./User_code/Src/fdcan.d \
+./User_code/Src/ipc.d \
+./User_code/Src/message_sender.d \
+./User_code/Src/motors.d 
 
 
 # Each subdirectory must supply rules for building sources it contributes
@@ -21,7 +30,7 @@ User_code/Src/%.o User_code/Src/%.su User_code/Src/%.cyclo: ../User_code/Src/%.c
 clean: clean-User_code-2f-Src
 
 clean-User_code-2f-Src:
-	-$(RM) ./User_code/Src/ipc.cyclo ./User_code/Src/ipc.d ./User_code/Src/ipc.o ./User_code/Src/ipc.su
+	-$(RM) ./User_code/Src/fdcan.cyclo ./User_code/Src/fdcan.d ./User_code/Src/fdcan.o ./User_code/Src/fdcan.su ./User_code/Src/ipc.cyclo ./User_code/Src/ipc.d ./User_code/Src/ipc.o ./User_code/Src/ipc.su ./User_code/Src/message_sender.cyclo ./User_code/Src/message_sender.d ./User_code/Src/message_sender.o ./User_code/Src/message_sender.su ./User_code/Src/motors.cyclo ./User_code/Src/motors.d ./User_code/Src/motors.o ./User_code/Src/motors.su
 
 .PHONY: clean-User_code-2f-Src
 

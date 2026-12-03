@@ -731,6 +731,7 @@
 "./Shared/Src/shared_memory.o"
 "./User_code/Src/dispatcher.o"
 "./User_code/Src/ipc.o"
+"./User_code/Src/motors.o"
 "./User_code/Src/sntp_service.o"
 "./User_code/Src/test.o"
 "./User_code/Src/udp.o"

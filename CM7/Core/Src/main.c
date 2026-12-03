@@ -189,6 +189,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
+  shared_memory_prepare(); // Prepare shared memory
 
   /* USER CODE END Init */
 
@@ -225,7 +226,6 @@ Error_Handler();
   MX_UART4_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
-
   shared_memory_init();
   /* printf is retargeted to USART3 in _write(); initialize it before use. */
   MX_USART3_UART_Init();
@@ -277,7 +277,7 @@ void SystemClock_Config(void)
 
   /** Configure the main internal regulator output voltage
   */
-  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE0);
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
 
   while(!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY)) {}
 
@@ -295,7 +295,7 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
   RCC_OscInitStruct.PLL.PLLM = 1;
-  RCC_OscInitStruct.PLL.PLLN = 60;
+  RCC_OscInitStruct.PLL.PLLN = 50;
   RCC_OscInitStruct.PLL.PLLP = 1;
   RCC_OscInitStruct.PLL.PLLQ = 4;
   RCC_OscInitStruct.PLL.PLLR = 2;
@@ -320,7 +320,7 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
   RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
   {
     Error_Handler();
   }
@@ -639,6 +639,7 @@ void HAL_HSEM_FreeCallback(uint32_t SemMask)
 	{
 		// Release the semaphore to unblock the IPC thread
 		tx_semaphore_put(&ipc_semaphore);
+		HAL_HSEM_ActivateNotification(__HAL_HSEM_SEMID_TO_MASK(HSEM_ID_10));
 	}
 }
 

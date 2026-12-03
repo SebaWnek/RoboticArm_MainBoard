@@ -18,7 +18,11 @@ typedef enum
     NACK = 0x42, // 'B'
     UNKNOWN_FUNCTION = 0x43, // 'C'
     HANDSHAKE = 0x44, // 'D'
-	LED_TOGGLE = 0x45 // 'E'
+	LED_TOGGLE = 0x45, // 'E'
+	MOTOR_SET_SPEED = 0x46, // 'F'
+	MOTOR_STOP = 0x47, // 'G'
+	MOTOR_DISABLE = 0x48, // 'H'
+	MOTOR_INIT = 0x49 // 'I'
 } function_code_t;
 
 typedef enum
@@ -41,11 +45,19 @@ typedef struct
 
 typedef struct
 {
+	uint8_t axis;
+	uint8_t direction;
+	uint8_t speed;
+} motor_set_speed_data_t;
+
+typedef struct
+{
 	uint8_t function_code;
 	union
 	{
 		empty_data_t empty_data;
 		led_toggle_data_t led_toggle_data;
+		motor_set_speed_data_t motor_set_speed_data;
 	} data;
 } message_data_t;
 

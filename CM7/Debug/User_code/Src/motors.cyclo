@@ -1,0 +1,4 @@
+../User_code/Src/motors.c:12:6:motors_init	1
+../User_code/Src/motors.c:18:6:motors_set_speed	1
+../User_code/Src/motors.c:27:6:motors_stop	1
+../User_code/Src/motors.c:34:6:motors_disable	1

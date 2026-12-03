@@ -1,2 +1,2 @@
-../User_code/Src/ipc.c:8:6:IPC_Thread	24	static
-../User_code/Src/ipc.c:30:6:signal_ipc_event	8	static
+../User_code/Src/ipc.c:10:6:IPC_Thread	40	static,ignoring_inline_asm
+../User_code/Src/ipc.c:46:6:signal_ipc_event	8	static

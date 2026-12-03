@@ -1,0 +1,233 @@
+/*
+ * motors.c
+ *
+ *  Created on: 2 gru 2026
+ *      Author: sebaw
+ */
+#include "motors.h"
+#include "main.h"
+
+#define AXIS_1 0U
+#define AXIS_2 1U
+#define AXIS_3 2U
+#define AXIS_4 3U
+
+#define LEFT 0U
+#define RIGHT 1U
+
+#define AXIS_1_L_CCR TIM1->CCR1
+#define AXIS_1_R_CCR TIM1->CCR2
+#define AXIS_2_L_CCR TIM1->CCR3
+#define AXIS_2_R_CCR TIM1->CCR4
+#define AXIS_3_L_CCR TIM8->CCR1
+#define AXIS_3_R_CCR TIM8->CCR2
+#define AXIS_4_L_CCR TIM15->CCR1
+#define AXIS_4_R_CCR TIM15->CCR2
+
+#define PAUSE_TIME 1U // Time in milliseconds to wait when changing motor direction to avoid H bridge damage
+
+uint32_t arr = 9599; // Will be read later
+uint8_t axis_direction[4] = {LEFT, LEFT, LEFT, LEFT}; // Default direction for all axes is LEFT
+
+void motors_init(void)
+{
+	// Make sure PWM is at 0% duty cycle for all motors at startup
+	motors_stop();
+
+	// Start PWM signals for Motors
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
+	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_2);
+
+
+	// All PWM timers must use the same ARR value for proper motor control.
+	if (TIM1->ARR != TIM8->ARR)
+	{
+		DEBUG_PRINTF("Warning: TIM1 and TIM8 ARR values are not equal.\n");
+		Error_Handler();
+	}
+	else if (TIM1->ARR != TIM15->ARR)
+	{
+		DEBUG_PRINTF("Warning: TIM1 and TIM15 ARR values are not equal.\n");
+		Error_Handler();
+	}
+	arr = TIM1->ARR; // Store the auto-reload value for later use in speed calculations
+}
+void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
+{
+	if(speed > 100)
+	{
+		return; // Invalid speed value, do nothing
+		DEBUG_PRINTF("Error: Speed value out of range (0-100).\n");
+	}
+
+	uint32_t ccr_value = ((arr + 1 )* speed) / 100; // Calculate the CCR value based on the desired speed percentage
+
+	switch(axis)
+	{
+		case AXIS_1:
+			if(direction == LEFT)
+			{
+				if(axis_direction[AXIS_1] != LEFT)
+				{
+					// Change direction to LEFT
+					AXIS_1_L_CCR = 0; // Stop left motor
+					AXIS_1_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_1] = LEFT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_1_L_CCR = ccr_value;
+				AXIS_1_R_CCR = 0;
+			}
+			else if(direction == RIGHT)
+			{
+				if(axis_direction[AXIS_1] != RIGHT)
+				{
+					// Change direction to RIGHT
+					AXIS_1_L_CCR = 0; // Stop left motor
+					AXIS_1_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_1] = RIGHT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_1_L_CCR = 0;
+				AXIS_1_R_CCR = ccr_value;
+			}
+			else 
+			{
+				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+			}
+			break;
+
+		case AXIS_2:
+			if(direction == LEFT)
+			{
+				if(axis_direction[AXIS_2] != LEFT)
+				{
+					// Change direction to LEFT
+					AXIS_2_L_CCR = 0; // Stop left motor
+					AXIS_2_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_2] = LEFT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_2_L_CCR = ccr_value;
+				AXIS_2_R_CCR = 0;
+			}
+			else if(direction == RIGHT)
+			{
+				if(axis_direction[AXIS_2] != RIGHT)
+				{
+					// Change direction to RIGHT
+					AXIS_2_L_CCR = 0; // Stop left motor
+					AXIS_2_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_2] = RIGHT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_2_L_CCR = 0;
+				AXIS_2_R_CCR = ccr_value;
+			}
+			else 
+			{
+				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+			}
+			break;
+
+		case AXIS_3:
+			if(direction == LEFT)
+			{
+				if(axis_direction[AXIS_3] != LEFT)
+				{
+					// Change direction to LEFT
+					AXIS_3_L_CCR = 0; // Stop left motor
+					AXIS_3_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_3] = LEFT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_3_L_CCR = ccr_value;
+				AXIS_3_R_CCR = 0;
+			}
+			else if(direction == RIGHT)
+			{
+				if(axis_direction[AXIS_3] != RIGHT)
+				{
+					// Change direction to RIGHT
+					AXIS_3_L_CCR = 0; // Stop left motor
+					AXIS_3_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_3] = RIGHT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_3_L_CCR = 0;
+				AXIS_3_R_CCR = ccr_value;
+			}
+			else 
+			{
+				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+			}
+			break;
+
+		case AXIS_4:
+			if(direction == LEFT)
+			{
+				if(axis_direction[AXIS_4] != LEFT)
+				{
+					// Change direction to LEFT
+					AXIS_4_L_CCR = 0; // Stop left motor
+					AXIS_4_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_4] = LEFT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_4_L_CCR = ccr_value;
+				AXIS_4_R_CCR = 0;
+			}
+			else if(direction == RIGHT)
+			{
+				if(axis_direction[AXIS_4] != RIGHT)
+				{
+					// Change direction to RIGHT
+					AXIS_4_L_CCR = 0; // Stop left motor
+					AXIS_4_R_CCR = 0; // Stop right motor
+					axis_direction[AXIS_4] = RIGHT; // Update direction
+					HAL_Delay(PAUSE_TIME); // Wait to make sure H bridges are not damaged by changing direction too quickly
+				}
+				AXIS_4_L_CCR = 0;
+				AXIS_4_R_CCR = ccr_value;
+			}
+			else
+			{
+				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+			}
+			break;
+			default:
+				DEBUG_PRINTF("Error: Invalid axis value (0-3).\n");
+				break;
+	}
+}
+
+void motors_stop()
+{
+	AXIS_1_L_CCR = 0;
+	AXIS_1_R_CCR = 0;
+	AXIS_2_L_CCR = 0;
+	AXIS_2_R_CCR = 0;
+	AXIS_3_L_CCR = 0;
+	AXIS_3_R_CCR = 0;
+	AXIS_4_L_CCR = 0;
+	AXIS_4_R_CCR = 0;
+}
+
+
+void motors_disable()
+{
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_4);
+	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Stop(&htim15, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Stop(&htim15, TIM_CHANNEL_2);
+}

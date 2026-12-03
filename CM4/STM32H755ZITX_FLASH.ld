@@ -44,7 +44,10 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
 FLASH (rx)     : ORIGIN = 0x08100000, LENGTH = 1024K
-RAM (xrw)      : ORIGIN = 0x10000000, LENGTH = 288K
+/* SRAM1 (0x10000000 alias) is used by CM7's Ethernet/NetX DMA pool at
+   0x30000000. Place CM4 data/stack in the non-overlapping SRAM2 + SRAM3
+   aliases instead. */
+RAM (xrw)      : ORIGIN = 0x10020000, LENGTH = 160K
 IPC_RAM (xrw)  : ORIGIN = 0x38000000, LENGTH = 4K
 }
 

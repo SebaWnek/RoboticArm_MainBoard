@@ -63,7 +63,8 @@
         "${workspaceFolder}/Drivers/BSP/STM32H7xx_Nucleo",
         "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32H7xx/Include",
         "${workspaceFolder}/Drivers/CMSIS/Include",
-        "${workspaceFolder}/Shared/Inc"
+        "${workspaceFolder}/Shared/Inc",
+        "${workspaceFolder}/CM4/User_code/Inc"
       ],
       "defines": [
         "DEBUG",

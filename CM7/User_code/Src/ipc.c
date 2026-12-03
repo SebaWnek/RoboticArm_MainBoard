@@ -1,29 +1,45 @@
 #include "ipc.h"
 #include "shared_memory.h"
 #include "stm32h7xx_hal.h"
+#include "udp.h"
+#include "debug_printf.h"
 
 
 TX_SEMAPHORE ipc_semaphore;
 
 VOID IPC_Thread(ULONG empty)
 {
+	uint32_t data[SHARED_DATA_SIZE] = {0}; // Array to hold the data received from CM4;
+	uint32_t command;
 	while(1)
 	{
 		// Wait for the semaphore to be released by the CM4 core
 		tx_semaphore_get(&ipc_semaphore, TX_WAIT_FOREVER);
 
+		__DMB(); // Ensure memory operations are completed before reading shared memory
 		// Process the received command from CM4
-		volatile uint32_t command = ipc_data.cm4_to_cm7.command;
-		volatile uint32_t *data = ipc_data.cm4_to_cm7.data;
+		command = ipc_data.cm4_to_cm7.command;
+		for (size_t i = 0; i < SHARED_DATA_SIZE; ++i)
+		    data[i] = ipc_data.cm4_to_cm7.data[i];
+		ipc_data.cm4_to_cm7.command = CMD_NONE; // Reset the command after processing
+		//memset(ipc_data.cm4_to_cm7.data, 0, sizeof(ipc_data.cm4_to_cm7.data)); // Clear the data after processing
 
 		// Handle the command and data as needed
 		switch (command)
 		{
-			// @TODO: Implement command handling logic here
+			case CMD_WRITE_TO_PC:
+			// Process the write to PC command
+			Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
+			DEBUG_PRINTF("G7: Sent data to PC: %.*s\n",
+             			(int)sizeof(data),
+             			(const char *)data);		
+			 break;
+		// Add more cases for other commands as needed	
 			default:
-				// Unknown command
-				break;
+			// Unknown command
+			break;
 		}
+		memset(data, 0, sizeof(data)); // Clear the data array after processing
 	}
 }
 

@@ -42,12 +42,17 @@ extern "C" {
 /* USER CODE BEGIN ET */
 extern UART_HandleTypeDef huart3;
 extern UART_HandleTypeDef huart4;
-extern uint32_t events;
+extern volatile uint32_t events;
+
+extern TIM_HandleTypeDef htim1;
+extern TIM_HandleTypeDef htim4;
+extern TIM_HandleTypeDef htim8;
+extern TIM_HandleTypeDef htim15;
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
-
+extern FDCAN_HandleTypeDef hfdcan1;
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/
@@ -66,6 +71,10 @@ void MX_UART4_Init(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define MOTOR_4_1_Pin GPIO_PIN_5
+#define MOTOR_4_1_GPIO_Port GPIOE
+#define MOTOR_4_2_Pin GPIO_PIN_6
+#define MOTOR_4_2_GPIO_Port GPIOE
 #define MOTOR_1_1_Pin GPIO_PIN_9
 #define MOTOR_1_1_GPIO_Port GPIOE
 #define MOTOR_1_2_Pin GPIO_PIN_11
@@ -86,10 +95,6 @@ void MX_UART4_Init(void);
 #define MOTOR_3_1_GPIO_Port GPIOC
 #define MOTOR_3_2_Pin GPIO_PIN_7
 #define MOTOR_3_2_GPIO_Port GPIOC
-#define MOTOR_4_1_Pin GPIO_PIN_8
-#define MOTOR_4_1_GPIO_Port GPIOC
-#define MOTOR_4_2_Pin GPIO_PIN_9
-#define MOTOR_4_2_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 #define ALARM_OUT_Pin GPIO_PIN_14
@@ -98,6 +103,7 @@ void MX_UART4_Init(void);
 #define EVT_TIM7_UPDATE 0x00000001U
 #define EVT_HSEM_RELEASE 0x00000002U
 #define EVT_TIM17_UPDATE 0x00000004U
+#define EVT_FDCAN_RX 0x00000008U
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

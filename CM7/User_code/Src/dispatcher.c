@@ -3,6 +3,7 @@
 #include "tx_api.h"
 #include "test.h"
 #include "udp.h"
+#include "motors.h"
 
 void invoke(message_data_t *message);
 
@@ -13,9 +14,10 @@ void invoke(message_data_t *message);
  */
 VOID dispatcher_thread_entry(ULONG empty)
 {
+	message_data_t message_data;
 	while (1)
 	{
-		message_data_t message_data;
+		memset(&message_data, 0, sizeof(message_data));
 		tx_queue_receive(&dispatcher_queue, &message_data, TX_WAIT_FOREVER);
 		invoke(&message_data);
 	}
@@ -47,6 +49,18 @@ void invoke(message_data_t *message)
 	{
 		case LED_TOGGLE:
 			led_toggle(message);
+			break;
+		case MOTOR_SET_SPEED:
+			motors_set_speed(message);
+			break;
+		case MOTOR_STOP:
+			motors_stop(message);
+			break;
+		case MOTOR_DISABLE:
+			motors_disable(message);
+			break;
+		case MOTOR_INIT:
+			motors_init(message);
 			break;
 		default:
 			DEBUG_PRINTF("Unknown function code: %d\n", message->function_code);

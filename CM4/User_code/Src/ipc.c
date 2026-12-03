@@ -1,5 +1,12 @@
 #include "ipc.h"
 #include "stm32h7xx_hal.h"
+#include "shared_memory.h"
+#include "motors.h"
+#include "string.h"
+#include "debug_printf.h"
+
+uint32_t command = CMD_NONE; // Variable to hold the command received from CM7
+uint32_t data[SHARED_DATA_SIZE] = {0}; // Array to hold the data received from CM7
 
 void signal_ipc_event(void)
 {
@@ -10,5 +17,38 @@ void signal_ipc_event(void)
 
 void process_ipc_event(void)
 {
-	// @TODO: Implement the logic to process the IPC event received from CM7
+	__DMB(); // Ensure memory operations are completed before reading shared memory
+	command = ipc_data.cm7_to_cm4.command; // Read the command from shared memory
+	for (size_t i = 0; i < SHARED_DATA_SIZE; ++i)
+	    data[i] = ipc_data.cm7_to_cm4.data[i];
+	ipc_data.cm7_to_cm4.command = CMD_NONE; // Reset the command after processing
+	//memset(ipc_data.cm7_to_cm4.data, 0, sizeof(ipc_data.cm7_to_cm4.data)); // Clear the data after processing
+
+	switch (command)
+	{
+		case CMD_SET_MOTOR_SPEED:
+			// Process the set motor speed command
+			// Extract the data from the shared memory and set the motor speed accordingly
+			motors_set_speed((uint8_t)data[0], // axis
+							(uint8_t)data[1], // direction
+							(uint8_t)data[2]); // speed
+			break;
+		case CMD_STOP_MOTORS:
+			// Process the stop motors command
+			motors_stop();
+			break;
+		case CMD_DISABLE_MOTORS:
+			// Process the disable motors command
+			motors_disable();
+			break;
+		case CMD_INIT_MOTORS:
+			// Process the init motors command
+			motors_init();
+			break;
+		default:
+			// Unknown command, handle error
+			DEBUG_PRINTF("G4: Unknown IPC command: %d\n", (int)command);
+			break;
+	}
+	memset(data, 0, sizeof(data)); // Clear the data array after processing
 }
