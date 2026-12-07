@@ -47,7 +47,7 @@ extern volatile uint32_t events;
 extern TIM_HandleTypeDef htim1;
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim8;
-extern TIM_HandleTypeDef htim15;
+
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
@@ -71,10 +71,6 @@ void MX_UART4_Init(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define MOTOR_4_1_Pin GPIO_PIN_5
-#define MOTOR_4_1_GPIO_Port GPIOE
-#define MOTOR_4_2_Pin GPIO_PIN_6
-#define MOTOR_4_2_GPIO_Port GPIOE
 #define MOTOR_1_1_Pin GPIO_PIN_9
 #define MOTOR_1_1_GPIO_Port GPIOE
 #define MOTOR_1_2_Pin GPIO_PIN_11
@@ -95,6 +91,10 @@ void MX_UART4_Init(void);
 #define MOTOR_3_1_GPIO_Port GPIOC
 #define MOTOR_3_2_Pin GPIO_PIN_7
 #define MOTOR_3_2_GPIO_Port GPIOC
+#define MOTOR_4_1_Pin GPIO_PIN_8
+#define MOTOR_4_1_GPIO_Port GPIOC
+#define MOTOR_4_2_Pin GPIO_PIN_9
+#define MOTOR_4_2_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 #define ALARM_OUT_Pin GPIO_PIN_14

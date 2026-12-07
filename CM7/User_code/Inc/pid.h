@@ -1,0 +1,18 @@
+/*
+ * pid.h
+ *
+ *  Created on: 7 gru 2026
+ *      Author: sebaw
+ */
+
+#ifndef INC_PID_H_
+#define INC_PID_H_
+#include "dispatcher.h"
+
+void pid_enable();
+void pid_disable();
+void pid_set_setpoint(message_data_t *message);
+void pid_set_setpoint_all(message_data_t *message);
+
+
+#endif /* INC_PID_H_ */

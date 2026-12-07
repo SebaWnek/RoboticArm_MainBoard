@@ -4,6 +4,7 @@
 #include "motors.h"
 #include "string.h"
 #include "debug_printf.h"
+#include "pid.h"
 
 uint32_t command = CMD_NONE; // Variable to hold the command received from CM7
 uint32_t data[SHARED_DATA_SIZE] = {0}; // Array to hold the data received from CM7
@@ -44,6 +45,25 @@ void process_ipc_event(void)
 		case CMD_INIT_MOTORS:
 			// Process the init motors command
 			motors_init();
+			break;
+		case CMD_ENABLE_PID:
+			pid_enable();
+			break;
+		case CMD_DISABLE_PID:
+			pid_disable();
+			break;
+		case CMD_SET_PID_SETPOINT:
+			pid_set_setpoint(data[0], data[1]);
+			break;
+		case CMD_SET_PID_SETPOINT_ALL:
+			{
+				uint32_t setpoints[5];
+				for(uint8_t i = 0; i < 5; i++)
+				{
+					setpoints[i] = data[i];
+				}
+				pid_set_setpoint_all(setpoints);
+			}
 			break;
 		default:
 			// Unknown command, handle error

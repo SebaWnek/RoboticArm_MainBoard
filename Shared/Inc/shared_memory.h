@@ -4,7 +4,7 @@
 
 #ifndef SHARED_MEMORY_H
 #define SHARED_MEMORY_H
-#define SHARED_DATA_SIZE 4
+#define SHARED_DATA_SIZE 16
 
 #include <stdint.h>
 
@@ -12,11 +12,17 @@ typedef struct SharedMemory {
     volatile uint32_t initialized;
     struct {
 		volatile uint32_t command;
-		volatile uint32_t data[SHARED_DATA_SIZE]; // @TODO: Change to final structure
+		union
+		{
+			volatile uint32_t data[SHARED_DATA_SIZE]; // @TODO: Change to final structure
+		};
 	} cm7_to_cm4;
 	struct {
 		volatile uint32_t command;
-		volatile uint32_t data[SHARED_DATA_SIZE]; // @TODO: Change to final structure
+		union
+		{
+			volatile uint32_t data[SHARED_DATA_SIZE]; // @TODO: Change to final structure
+		};
 	} cm4_to_cm7;
 } IPC_Data;
 

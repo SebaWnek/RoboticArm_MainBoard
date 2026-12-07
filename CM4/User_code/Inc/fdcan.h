@@ -20,12 +20,6 @@ extern FDCAN_RxHeaderTypeDef   	RxHeader;
 extern uint8_t               	TxData[64];
 extern uint8_t               	RxData[64];
 
-typedef enum
-{
-	FDCAN_MSG_TYPE_REQUEST = 0x41U, // 'A' for request
-	FDCAN_MSG_TYPE_DATA = 0x42U // 'B' for data
-} FDCAN_MessageType;
-
 void transmit_request(uint8_t *request_data, uint8_t request_data_length);
 void process_received_message();
 void fdcan_init();

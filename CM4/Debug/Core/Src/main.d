@@ -39,7 +39,8 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/shared_memory.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/ipc.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/fdcan.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/motors.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/motors.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/pid.h
 ../Core/Inc/main.h:
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
 ../Core/Inc/stm32h7xx_hal_conf.h:
@@ -82,3 +83,4 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/shared_mem
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/ipc.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/fdcan.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/motors.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/pid.h:

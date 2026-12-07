@@ -12,21 +12,22 @@
 #define AXIS_3 2U
 #define AXIS_4 3U
 
-#define LEFT 0U
-#define RIGHT 1U
+// @TODO: Check axis to motor mapping based on actual hardware configuration
+#define AXIS_1_L_CCR TIM8->CCR3
+#define AXIS_1_R_CCR TIM8->CCR4
 
-#define AXIS_1_L_CCR TIM1->CCR1
-#define AXIS_1_R_CCR TIM1->CCR2
-#define AXIS_2_L_CCR TIM1->CCR3
-#define AXIS_2_R_CCR TIM1->CCR4
-#define AXIS_3_L_CCR TIM8->CCR1
-#define AXIS_3_R_CCR TIM8->CCR2
-#define AXIS_4_L_CCR TIM15->CCR1
-#define AXIS_4_R_CCR TIM15->CCR2
+#define AXIS_2_L_CCR TIM1->CCR1
+#define AXIS_2_R_CCR TIM1->CCR2
+
+#define AXIS_3_L_CCR TIM1->CCR3
+#define AXIS_3_R_CCR TIM1->CCR4
+
+#define AXIS_4_L_CCR TIM8->CCR1
+#define AXIS_4_R_CCR TIM8->CCR2
 
 #define PAUSE_TIME 1U // Time in milliseconds to wait when changing motor direction to avoid H bridge damage
 
-uint32_t arr = 9599; // Will be read later
+uint32_t arr = 9599; // Will be read later anyway
 uint8_t axis_direction[4] = {LEFT, LEFT, LEFT, LEFT}; // Default direction for all axes is LEFT
 
 void motors_init(void)
@@ -41,19 +42,14 @@ void motors_init(void)
 	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
 	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
 	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);
-	HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_1);
-	HAL_TIM_PWM_Start(&htim15, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_4);
 
 
 	// All PWM timers must use the same ARR value for proper motor control.
 	if (TIM1->ARR != TIM8->ARR)
 	{
 		DEBUG_PRINTF("Warning: TIM1 and TIM8 ARR values are not equal.\n");
-		Error_Handler();
-	}
-	else if (TIM1->ARR != TIM15->ARR)
-	{
-		DEBUG_PRINTF("Warning: TIM1 and TIM15 ARR values are not equal.\n");
 		Error_Handler();
 	}
 	arr = TIM1->ARR; // Store the auto-reload value for later use in speed calculations
@@ -228,6 +224,6 @@ void motors_disable()
 	HAL_TIM_PWM_Stop(&htim1, TIM_CHANNEL_4);
 	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_1);
 	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_2);
-	HAL_TIM_PWM_Stop(&htim15, TIM_CHANNEL_1);
-	HAL_TIM_PWM_Stop(&htim15, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_3);
+	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_4);
 }

@@ -3,14 +3,16 @@
 #include "stm32h7xx_hal.h"
 #include "udp.h"
 #include "debug_printf.h"
-
+#include "main.h"
 
 TX_SEMAPHORE ipc_semaphore;
+
+void process_ipc_event(uint32_t command, uint32_t *data);
 
 VOID IPC_Thread(ULONG empty)
 {
 	uint32_t data[SHARED_DATA_SIZE] = {0}; // Array to hold the data received from CM4;
-	uint32_t command;
+	uint32_t command = CMD_NONE; // Variable to hold the command received from CM4
 	while(1)
 	{
 		// Wait for the semaphore to be released by the CM4 core
@@ -24,22 +26,40 @@ VOID IPC_Thread(ULONG empty)
 		ipc_data.cm4_to_cm7.command = CMD_NONE; // Reset the command after processing
 		//memset(ipc_data.cm4_to_cm7.data, 0, sizeof(ipc_data.cm4_to_cm7.data)); // Clear the data after processing
 
-		// Handle the command and data as needed
-		switch (command)
-		{
-			case CMD_WRITE_TO_PC:
-			// Process the write to PC command
-			Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
-			DEBUG_PRINTF("G7: Sent data to PC: %.*s\n",
-             			(int)sizeof(data),
-             			(const char *)data);		
-			 break;
-		// Add more cases for other commands as needed	
-			default:
-			// Unknown command
-			break;
-		}
+		process_ipc_event(command, data); // Call the function to handle the command and data
+
 		memset(data, 0, sizeof(data)); // Clear the data array after processing
+	}
+}
+
+void process_ipc_event(uint32_t command, uint32_t *data)
+{
+	// Handle the command and data as needed
+	switch (command)
+	{
+		case CMD_WRITE_TO_PC:
+		// Process the write to PC command
+		Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
+		DEBUG_PRINTF("G7: Sent data to PC: %.*s\n",
+					(int)sizeof(data),
+					(const char *)data);
+		break;
+		case CMD_WRITE_TO_LOG:
+		// @TODO: Adjust size after log will be prepared
+		// Process the write to log command
+			DEBUG_PRINTF("G7: Log data: %.*s\n",
+					(int)sizeof(data),
+					(const char *)data);
+			Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
+			HAL_UART_Transmit(&huart4, (uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t), HAL_MAX_DELAY);
+			DEBUG_PRINTF("G7: Sent log data to C0 and PC: %.*s\n",
+					(int)sizeof(data),
+					(const char *)data);
+			break;
+	// Add more cases for other commands as needed
+		default:
+		// Unknown command
+		break;
 	}
 }
 

@@ -62,6 +62,18 @@ void invoke(message_data_t *message)
 		case MOTOR_INIT:
 			motors_init(message);
 			break;
+		case PID_ENABLE:
+			pid_enable();
+			break;
+		case PID_DISABLE:
+			pid_disable();
+			break;
+		case PID_SET_SETPOINT:
+			pid_set_setpoint(message);
+			break;
+		case PID_SET_SETPOINT_ALL:
+			pid_set_setpoint_all(message);
+			break;
 		default:
 			DEBUG_PRINTF("Unknown function code: %d\n", message->function_code);
 			uint8_t return_message[2] = {(uint8_t)UNKNOWN_FUNCTION, message->function_code};

@@ -36,3 +36,4 @@
 "./User_code/Src/ipc.o"
 "./User_code/Src/message_sender.o"
 "./User_code/Src/motors.o"
+"./User_code/Src/pid.o"

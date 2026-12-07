@@ -1,5 +1,8 @@
 #include "fdcan.h"
 #include "string.h"
+#include "pid.h"
+#include "ipc.h"
+#include "shared_memory.h"
 
 FDCAN_TxHeaderTypeDef   TxHeader;
 FDCAN_RxHeaderTypeDef   RxHeader;
@@ -32,12 +35,12 @@ void fdcan_init()
 	TxHeader.MessageMarker = 0;
 }
 
-void transmit_request(uint8_t *error_data, uint8_t error_data_length)
+void transmit_request(uint8_t *request_data, uint8_t request_data_length)
 {
-	TxHeader.Identifier = ERROR_MESSAGE_ID;
-	TxHeader.DataLength = FDCAN_DLC_BYTES_5; // Assuming byte request code and 4 bytes of additional data
+	TxHeader.Identifier = REQUEST_MESSAGE_ID;
+	TxHeader.DataLength = FDCAN_DLC_BYTES_4; // Assuming up to 4 bytes of additional data
 	memset(TxData, 0, sizeof(TxData)); // Clear the TxData buffer
-	memcpy(TxData, error_data, error_data_length);
+	memcpy(TxData, request_data, request_data_length);
 	transmit_message();
 }
 
@@ -52,16 +55,24 @@ void transmit_message()
 
 void process_received_message()
 {
+	uint8_t buffer[64] = {0};
+	memcpy(buffer, RxData, sizeof(RxData)); // Copy the received data to a local buffer for processing
+
 	switch(RxHeader.Identifier)
 	{
 		case DATA_MESSAGE_ID:
-			// @TODO: Copy data and initialize the PID controller
+			memcpy(axis_positions, buffer, sizeof(axis_positions)); // Copy the received data to the axis_positions array
+			pid_calculate(); // Call the PID calculation function to process the new data
 			break;
 		case INFO_MESSAGE_ID:
-			// @TODO: Process the info message and print it to the PC
+			memcpy(ipc_data.cm4_to_cm7.data, buffer, sizeof(buffer)); // Copy the received info message to shared memory
+			__DMB(); // Ensure memory operations are completed before signaling
+			signal_ipc_event(); // Signal the CM7 core that an info message has been received
 			break;
 		case ERROR_MESSAGE_ID:
-			// @TODO: Process the error message and print it to the black box and to the PC
+			memcpy(ipc_data.cm4_to_cm7.data, buffer, sizeof(buffer)); // Copy the received info message to shared memory
+			__DMB(); // Ensure memory operations are completed before signaling
+			signal_ipc_event(); // Signal the CM7 core that an info message has been received
 			break;
 		default:
 			// Unknown message ID, handle error

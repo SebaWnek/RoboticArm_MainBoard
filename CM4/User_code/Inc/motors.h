@@ -10,6 +10,9 @@
 
 #include "stdint.h"
 
+#define LEFT 0U
+#define RIGHT 1U
+
 void motors_init(void);
 void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed);
 void motors_stop();
