@@ -1,0 +1,41 @@
+/*
+ * telemetry.c
+ *
+ *  Created on: 8 gru 2026
+ *      Author: sebaw
+ */
+
+#include "telemetry.h"
+#include "udp_protocol.h"
+#include "shared_memory.h"
+#include "udp.h"
+#include "debug_printf.h"
+#include "stm32h7xx_hal.h"
+
+static telemetry_data_t telemetry_data = {0};
+
+static void gather_data(void)
+{
+	__DMB();
+	for (uint8_t i = 0; i < 5; i++)
+	{
+		telemetry_data.axis_positions[i] = (uint16_t)ipc_data.cm4_to_cm7.data[i];
+	}
+	// @TODO: Gather additional telemetry from CM7 peripherals.
+}
+
+void telemetry_send(void)
+{
+	message_data_t message_data = {0};
+
+	gather_data();
+	message_data.function_code = TELEMETRY;
+	message_data.data.telemetry_data = telemetry_data;
+
+	UINT status = Udp_Send((uint8_t *)&message_data, sizeof(message_data));
+	if (status != NX_SUCCESS)
+	{
+		DEBUG_PRINTF("G7: Telemetry UDP send failed: %u\n", status);
+	}
+}
+

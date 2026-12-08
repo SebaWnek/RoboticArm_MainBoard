@@ -12,31 +12,31 @@
 #include "string.h"
 #include "stm32h7xx_hal.h"
 
-void send_data_to_pc(uint8_t *data, uint8_t length)
+static void send_text_to_pc(uint32_t command, const char *text, uint8_t length)
 {
-	// Ensure the length does not exceed the shared data size
-	if (length > SHARED_DATA_SIZE * sizeof(uint32_t))
+	const uint32_t capacity = SHARED_DATA_SIZE * sizeof(uint32_t);
+	if ((length > capacity) || ((text == NULL) && (length != 0U)))
 	{
-		DEBUG_PRINTF("CM4: Error: Data length exceeds shared memory capacity.\n");
-		// Handle error: length exceeds shared memory capacity
+		DEBUG_PRINTF("CM4: Invalid PC message length or data pointer.\n");
 		return;
 	}
 
 	volatile uint8_t *dst = (volatile uint8_t *)ipc_data.cm4_to_cm7.data;
-
-	// Copy the data to the shared memory by byte
-	for (size_t i = 0; i < length; ++i)
-	    dst[i] = data[i];
-	ipc_data.cm4_to_cm7.command = CMD_WRITE_TO_PC;
-	// Pad the remaining bytes with zeros if length is less than SHARED_DATA_SIZE * sizeof(uint32_t)
-	if(length < SHARED_DATA_SIZE * sizeof(uint32_t))
+	for (uint32_t i = 0; i < capacity; ++i)
 	{
-		for (size_t i = length; i < SHARED_DATA_SIZE * sizeof(uint32_t); ++i)
-		    dst[i] = 0;
+		dst[i] = (i < length) ? (uint8_t)text[i] : 0U;
 	}
-	// Ensure memory operations are completed before signaling
+	ipc_data.cm4_to_cm7.command = command;
 	__DMB();
-
-	// Signal the CM7 core that an IPC event has occurred
 	signal_ipc_event();
+}
+
+void send_info_to_pc(const char *text, uint8_t length)
+{
+	send_text_to_pc(CMD_WRITE_INFO, text, length);
+}
+
+void send_error_to_pc(const char *text, uint8_t length)
+{
+	send_text_to_pc(CMD_WRITE_ERROR, text, length);
 }

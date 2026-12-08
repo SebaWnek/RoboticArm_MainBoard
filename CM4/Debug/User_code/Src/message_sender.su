@@ -1,1 +1,3 @@
-../User_code/Src/message_sender.c:15:6:send_data_to_pc	32	static,ignoring_inline_asm
+../User_code/Src/message_sender.c:15:13:send_text_to_pc	40	static,ignoring_inline_asm
+../User_code/Src/message_sender.c:34:6:send_info_to_pc	16	static
+../User_code/Src/message_sender.c:39:6:send_error_to_pc	16	static

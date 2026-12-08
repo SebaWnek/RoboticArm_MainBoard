@@ -11,6 +11,7 @@ uint8_t               	RxData[64];
 int indx = 0;
 
 void transmit_message();
+static void write_text_message_to_cm7(const uint8_t *buffer, uint32_t command);
 
 void fdcan_init()
 {
@@ -53,6 +54,21 @@ void transmit_message()
 	}
 }
 
+static void write_text_message_to_cm7(const uint8_t *buffer, uint32_t command)
+{
+	volatile uint8_t *destination = (volatile uint8_t *)ipc_data.cm4_to_cm7.data;
+	const size_t data_size = sizeof(ipc_data.cm4_to_cm7.data);
+
+	for (size_t i = 0; i < data_size; ++i)
+	{
+		destination[i] = buffer[i];
+	}
+
+	ipc_data.cm4_to_cm7.command = command;
+	__DMB();
+	signal_ipc_event();
+}
+
 void process_received_message()
 {
 	uint8_t buffer[64] = {0};
@@ -65,14 +81,10 @@ void process_received_message()
 			pid_calculate(); // Call the PID calculation function to process the new data
 			break;
 		case INFO_MESSAGE_ID:
-			memcpy(ipc_data.cm4_to_cm7.data, buffer, sizeof(buffer)); // Copy the received info message to shared memory
-			__DMB(); // Ensure memory operations are completed before signaling
-			signal_ipc_event(); // Signal the CM7 core that an info message has been received
+			write_text_message_to_cm7(buffer, CMD_WRITE_INFO);
 			break;
 		case ERROR_MESSAGE_ID:
-			memcpy(ipc_data.cm4_to_cm7.data, buffer, sizeof(buffer)); // Copy the received info message to shared memory
-			__DMB(); // Ensure memory operations are completed before signaling
-			signal_ipc_event(); // Signal the CM7 core that an info message has been received
+			write_text_message_to_cm7(buffer, CMD_WRITE_ERROR);
 			break;
 		default:
 			// Unknown message ID, handle error

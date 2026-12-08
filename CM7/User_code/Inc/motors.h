@@ -8,7 +8,7 @@
 #ifndef INC_MOTORS_H_
 #define INC_MOTORS_H_
 
-#include "dispatcher.h"
+#include "udp_protocol.h"
 #include "ipc.h"
 
 void motors_init(message_data_t *message);

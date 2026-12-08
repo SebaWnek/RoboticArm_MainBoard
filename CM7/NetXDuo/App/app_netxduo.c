@@ -413,8 +413,8 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 				{
 					memcpy(&message_data, packet->nx_packet_prepend_ptr, packet_length);
 
-					// If the function code is EMERGENCY, invoke the emergency handler directly
-					if (function_code == EMERGENCY)
+					// Emergency messages bypass the dispatcher queue but retain the same layout.
+					if (message_data.emergency_flag != 0U)
 					{
 						emergency_invoke(&message_data);
 					}

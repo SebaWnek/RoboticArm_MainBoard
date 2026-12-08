@@ -28,6 +28,7 @@
 #include "fdcan.h"
 #include "motors.h"
 #include "pid.h"
+#include "telemetry.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -192,14 +193,14 @@ int main(void)
 	  {
 		  events &= ~EVT_TIM17_UPDATE;
 		  // DEBUG_PRINTF("CM4: Sending data to CM7\n");
-		  // @TODO: Send data to CM7 via shared memory and signal the event
+		  telemetry_send(); // Send telemetry data to CM7
 	  }
 	  if(events & EVT_FDCAN_RX)
 	  {
 		  events &= ~EVT_FDCAN_RX;
 		  process_received_message();
 	  }
-	  else
+	  else if(events != 0U)
 	  {
 		  DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", (unsigned int)events);
 	  }
@@ -559,7 +560,7 @@ static void MX_TIM17_Init(void)
 
   /* USER CODE END TIM17_Init 1 */
   htim17.Instance = TIM17;
-  htim17.Init.Prescaler = 399;
+  htim17.Init.Prescaler = 799;
   htim17.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim17.Init.Period = 49999;
   htim17.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;

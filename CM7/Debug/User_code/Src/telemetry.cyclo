@@ -1,0 +1,2 @@
+../User_code/Src/telemetry.c:20:6:telemetry_send	2
+../User_code/Src/telemetry.c:32:6:gather_data	2

@@ -42,7 +42,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define LED_THREAD_STACK_SIZE 512
-#define DISPATCHER_QUEUE_SIZE (DISPATCHER_MESSAGE_SIZE * 32)
+#define DISPATCHER_QUEUE_SIZE (UDP_PROTOCOL_MESSAGE_SIZE * 32U)
 #define DISPATCHER_THREAD_STACK_SIZE 1024
 #define IPC_THREAD_STACK_SIZE 512
 /* USER CODE END PD */

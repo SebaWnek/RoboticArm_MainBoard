@@ -1,6 +1,5 @@
 #include "udp.h"
 #include "main.h"
-#include "dispatcher.h"
 
 NX_UDP_SOCKET udp_socket;
 ULONG saved_destination_ip = 0U;

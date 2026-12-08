@@ -4,6 +4,10 @@
 #include "udp.h"
 #include "debug_printf.h"
 #include "main.h"
+#include "telemetry.h"
+#include "udp_protocol.h"
+#include "string_send.h"
+#include <string.h>
 
 TX_SEMAPHORE ipc_semaphore;
 
@@ -37,13 +41,6 @@ void process_ipc_event(uint32_t command, uint32_t *data)
 	// Handle the command and data as needed
 	switch (command)
 	{
-		case CMD_WRITE_TO_PC:
-		// Process the write to PC command
-		Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
-		DEBUG_PRINTF("G7: Sent data to PC: %.*s\n",
-					(int)sizeof(data),
-					(const char *)data);
-		break;
 		case CMD_WRITE_TO_LOG:
 		// @TODO: Adjust size after log will be prepared
 		// Process the write to log command
@@ -55,6 +52,17 @@ void process_ipc_event(uint32_t command, uint32_t *data)
 			DEBUG_PRINTF("G7: Sent log data to C0 and PC: %.*s\n",
 					(int)sizeof(data),
 					(const char *)data);
+			break;
+		case CMD_TELEMETRY:
+			// Process the telemetry command
+			telemetry_send(); // Send telemetry data to PC
+			// DEBUG_PRINTF("G7: Sent telemetry data to PC\n");
+			break;
+		case CMD_WRITE_INFO:
+			send_text_message(INFO_MESSAGE, (const char *)data, UDP_PROTOCOL_TEXT_SIZE);
+			break;
+		case CMD_WRITE_ERROR:
+			send_text_message(ERROR_MESSAGE, (const char *)data, UDP_PROTOCOL_TEXT_SIZE);
 			break;
 	// Add more cases for other commands as needed
 		default:

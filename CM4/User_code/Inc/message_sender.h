@@ -10,6 +10,7 @@
 
 #include "stdint.h"
 
-void send_data_to_pc(uint8_t *data, uint8_t length);
+void send_info_to_pc(const char *text, uint8_t length);
+void send_error_to_pc(const char *text, uint8_t length);
 
 #endif /* INC_MESSAGE_SENDER_H_ */

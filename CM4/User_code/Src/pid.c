@@ -19,7 +19,7 @@ uint16_t axis_setpoints[5] = {0}; // Desired positions for each axis
 int8_t pid_output[4] = {0}; // PID output for each axis, range -100 to 100
 float pid_previous_error[4] = {0}; // Previous error for each axis
 float pid_integral[4] = {0}; // Integral term for each axis
-uint8_t pid_enabled = 1; // Flag to enable or disable PID control
+uint8_t pid_enabled = 0; // Flag to enable or disable PID control
 float dT = 0; // Time step for PID calculations, in seconds
 
 float Kp[] = {1, 1, 1, 1}; // Proportional gains for each axis
@@ -30,7 +30,6 @@ float Kd[] = {0, 0, 0, 0}; // Derivative gains for each axis
 void set_motors_speed(void);
 static void get_dT(void);
 static void pid_calculate_axis(uint8_t axis_index);
-static uint16_t get_corrected_position(uint8_t axis_index);
 
 void pid_init()
 {
@@ -120,7 +119,7 @@ static void get_dT(void)
  * Zero point will be set at impossible position of axis, so whole range of movement will be positive values > 0
  * @TODO: Implement position correction logic based on actual sensor readings and calibration data
  */
-static uint16_t get_corrected_position(uint8_t axis_index)
+uint16_t get_corrected_position(uint8_t axis_index)
 {
 	// Temporary placeholder for position correction logic
 	return axis_positions[axis_index]; // Return the current position as a placeholder

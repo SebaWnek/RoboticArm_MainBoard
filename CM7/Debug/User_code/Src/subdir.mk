@@ -8,7 +8,9 @@ C_SRCS += \
 ../User_code/Src/dispatcher.c \
 ../User_code/Src/ipc.c \
 ../User_code/Src/motors.c \
+../User_code/Src/pid.c \
 ../User_code/Src/sntp_service.c \
+../User_code/Src/telemetry.c \
 ../User_code/Src/test.c \
 ../User_code/Src/udp.c 
 
@@ -16,7 +18,9 @@ OBJS += \
 ./User_code/Src/dispatcher.o \
 ./User_code/Src/ipc.o \
 ./User_code/Src/motors.o \
+./User_code/Src/pid.o \
 ./User_code/Src/sntp_service.o \
+./User_code/Src/telemetry.o \
 ./User_code/Src/test.o \
 ./User_code/Src/udp.o 
 
@@ -24,7 +28,9 @@ C_DEPS += \
 ./User_code/Src/dispatcher.d \
 ./User_code/Src/ipc.d \
 ./User_code/Src/motors.d \
+./User_code/Src/pid.d \
 ./User_code/Src/sntp_service.d \
+./User_code/Src/telemetry.d \
 ./User_code/Src/test.d \
 ./User_code/Src/udp.d 
 
@@ -36,7 +42,7 @@ User_code/Src/%.o User_code/Src/%.su User_code/Src/%.cyclo: ../User_code/Src/%.c
 clean: clean-User_code-2f-Src
 
 clean-User_code-2f-Src:
-	-$(RM) ./User_code/Src/dispatcher.cyclo ./User_code/Src/dispatcher.d ./User_code/Src/dispatcher.o ./User_code/Src/dispatcher.su ./User_code/Src/ipc.cyclo ./User_code/Src/ipc.d ./User_code/Src/ipc.o ./User_code/Src/ipc.su ./User_code/Src/motors.cyclo ./User_code/Src/motors.d ./User_code/Src/motors.o ./User_code/Src/motors.su ./User_code/Src/sntp_service.cyclo ./User_code/Src/sntp_service.d ./User_code/Src/sntp_service.o ./User_code/Src/sntp_service.su ./User_code/Src/test.cyclo ./User_code/Src/test.d ./User_code/Src/test.o ./User_code/Src/test.su ./User_code/Src/udp.cyclo ./User_code/Src/udp.d ./User_code/Src/udp.o ./User_code/Src/udp.su
+	-$(RM) ./User_code/Src/dispatcher.cyclo ./User_code/Src/dispatcher.d ./User_code/Src/dispatcher.o ./User_code/Src/dispatcher.su ./User_code/Src/ipc.cyclo ./User_code/Src/ipc.d ./User_code/Src/ipc.o ./User_code/Src/ipc.su ./User_code/Src/motors.cyclo ./User_code/Src/motors.d ./User_code/Src/motors.o ./User_code/Src/motors.su ./User_code/Src/pid.cyclo ./User_code/Src/pid.d ./User_code/Src/pid.o ./User_code/Src/pid.su ./User_code/Src/sntp_service.cyclo ./User_code/Src/sntp_service.d ./User_code/Src/sntp_service.o ./User_code/Src/sntp_service.su ./User_code/Src/telemetry.cyclo ./User_code/Src/telemetry.d ./User_code/Src/telemetry.o ./User_code/Src/telemetry.su ./User_code/Src/test.cyclo ./User_code/Src/test.d ./User_code/Src/test.o ./User_code/Src/test.su ./User_code/Src/udp.cyclo ./User_code/Src/udp.d ./User_code/Src/udp.o ./User_code/Src/udp.su
 
 .PHONY: clean-User_code-2f-Src
 
