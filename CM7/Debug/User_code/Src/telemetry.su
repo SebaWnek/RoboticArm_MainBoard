@@ -1,2 +1,2 @@
-../User_code/Src/telemetry.c:20:6:telemetry_send	16	static
-../User_code/Src/telemetry.c:32:6:gather_data	16	static
+../User_code/Src/telemetry.c:17:13:gather_data	24	static,ignoring_inline_asm
+../User_code/Src/telemetry.c:27:6:telemetry_send	88	static

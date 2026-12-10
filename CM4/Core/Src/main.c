@@ -29,6 +29,7 @@
 #include "motors.h"
 #include "pid.h"
 #include "telemetry.h"
+#include "message_sender.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,8 +91,8 @@ static void MX_TIM4_Init(void);
 static void MX_TIM7_Init(void);
 static void MX_TIM17_Init(void);
 /* USER CODE BEGIN PFP */
-void UART3_WriteChar(char c);
-void UART3_WriteBuffer(const char *data, int len);
+static void UART3_WriteChar(char c);
+static void UART3_WriteBuffer(const char *data, int len);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -164,9 +165,17 @@ int main(void)
   // @TODO: Remove when ready to use PID
   pid_disable(); // Disable PID control for testing purposes
 
+  HAL_GPIO_WritePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin, GPIO_PIN_SET);
+
+  HAL_Delay(1000);
+
+  HAL_GPIO_WritePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin, GPIO_PIN_RESET);
+
   /* Signal that CM4 has initialized and is ready */
   HAL_Delay(10); // So both cores don't write to UART at the same time
   DEBUG_PRINTF("CM4: Initialized!\n");
+  // Network will not be initialized and connected yet, so sending message to PC will not work yet
+  // DEBUG_SEND_INFO_MESSAGE("CM4: Initialized!\n", sizeof("CM4: Initialized!\n") - 1U);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -203,6 +212,9 @@ int main(void)
 	  else if(events != 0U)
 	  {
 		  DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", (unsigned int)events);
+		  char error_message[32];
+		  int error_length = snprintf(error_message, sizeof(error_message), "CM4: Unknown event: 0x%08X\n", (unsigned int)events);
+		  if (error_length > 0) send_error_message(error_message, (uint8_t)error_length);
 	  }
   }
   /* USER CODE END 3 */
@@ -229,14 +241,14 @@ static void MX_FDCAN1_Init(void)
   hfdcan1.Init.AutoRetransmission = DISABLE;
   hfdcan1.Init.TransmitPause = DISABLE;
   hfdcan1.Init.ProtocolException = DISABLE;
-  hfdcan1.Init.NominalPrescaler = 4;
-  hfdcan1.Init.NominalSyncJumpWidth = 10;
-  hfdcan1.Init.NominalTimeSeg1 = 39;
-  hfdcan1.Init.NominalTimeSeg2 = 10;
+  hfdcan1.Init.NominalPrescaler = 3;
+  hfdcan1.Init.NominalSyncJumpWidth = 16;
+  hfdcan1.Init.NominalTimeSeg1 = 63;
+  hfdcan1.Init.NominalTimeSeg2 = 16;
   hfdcan1.Init.DataPrescaler = 1;
-  hfdcan1.Init.DataSyncJumpWidth = 5;
-  hfdcan1.Init.DataTimeSeg1 = 19;
-  hfdcan1.Init.DataTimeSeg2 = 5;
+  hfdcan1.Init.DataSyncJumpWidth = 6;
+  hfdcan1.Init.DataTimeSeg1 = 23;
+  hfdcan1.Init.DataTimeSeg2 = 6;
   hfdcan1.Init.MessageRAMOffset = 0;
   hfdcan1.Init.StdFiltersNbr = 1;
   hfdcan1.Init.ExtFiltersNbr = 0;
@@ -284,7 +296,7 @@ static void MX_TIM1_Init(void)
   htim1.Instance = TIM1;
   htim1.Init.Prescaler = 0;
   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim1.Init.Period = 7999;
+  htim1.Init.Period = 9599;
   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim1.Init.RepetitionCounter = 0;
   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
@@ -373,7 +385,7 @@ static void MX_TIM4_Init(void)
 
   /* USER CODE END TIM4_Init 1 */
   htim4.Instance = TIM4;
-  htim4.Init.Prescaler = 79;
+  htim4.Init.Prescaler = 95;
   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim4.Init.Period = 49999;
   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -442,7 +454,7 @@ static void MX_TIM7_Init(void)
 
   /* USER CODE END TIM7_Init 1 */
   htim7.Instance = TIM7;
-  htim7.Init.Prescaler = 399;
+  htim7.Init.Prescaler = 479;
   htim7.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim7.Init.Period = 49999;
   htim7.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
@@ -484,7 +496,7 @@ static void MX_TIM8_Init(void)
   htim8.Instance = TIM8;
   htim8.Init.Prescaler = 0;
   htim8.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim8.Init.Period = 7999;
+  htim8.Init.Period = 9599;
   htim8.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim8.Init.RepetitionCounter = 0;
   htim8.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
@@ -560,7 +572,7 @@ static void MX_TIM17_Init(void)
 
   /* USER CODE END TIM17_Init 1 */
   htim17.Instance = TIM17;
-  htim17.Init.Prescaler = 799;
+  htim17.Init.Prescaler = 959;
   htim17.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim17.Init.Period = 49999;
   htim17.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -690,6 +702,7 @@ static void MX_DMA_Init(void)
   */
 static void MX_GPIO_Init(void)
 {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
   /* USER CODE BEGIN MX_GPIO_Init_1 */
 
   /* USER CODE END MX_GPIO_Init_1 */
@@ -698,6 +711,16 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOE_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : LED_YELLOW_Pin */
+  GPIO_InitStruct.Pin = LED_YELLOW_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_YELLOW_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
@@ -738,7 +761,7 @@ void HAL_HSEM_FreeCallback(uint32_t SemMask)
 	}
 }
 
-void UART3_WriteChar(char c)
+static void UART3_WriteChar(char c)
 {
     /* Wait until TX register is empty */
     while (!(USART3->ISR & USART_ISR_TXE_TXFNF))
@@ -748,7 +771,7 @@ void UART3_WriteChar(char c)
     USART3->TDR = (uint8_t)c;
 }
 
-void UART3_WriteBuffer(const char *data, int len)
+static void UART3_WriteBuffer(const char *data, int len)
 {
     for (int i = 0; i < len; i++)
     {
@@ -779,9 +802,13 @@ void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
+	DEBUG_PRINTF("CM4: Error_Handler called!\n");
+	send_error_message("CM4: Error_Handler called!\n", sizeof("CM4: Error_Handler called!\n") - 1U);
   __disable_irq();
   while (1)
   {
+	  HAL_GPIO_TogglePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin);
+	  HAL_Delay(500);
   }
   /* USER CODE END Error_Handler_Debug */
 }

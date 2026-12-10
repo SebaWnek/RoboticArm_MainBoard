@@ -1,4 +1,4 @@
-../NetXDuo/App/app_netxduo.c:79:6:MX_NetXDuo_Init	64	static
-../NetXDuo/App/app_netxduo.c:227:13:ip_address_change_notify_callback	16	static
-../NetXDuo/App/app_netxduo.c:243:13:nx_app_thread_entry	104	static
-../NetXDuo/App/app_netxduo.c:453:20:Printf_IP_Address	24	static
+../NetXDuo/App/app_netxduo.c:81:6:MX_NetXDuo_Init	64	static
+../NetXDuo/App/app_netxduo.c:229:13:ip_address_change_notify_callback	16	static
+../NetXDuo/App/app_netxduo.c:245:13:nx_app_thread_entry	152	static
+../NetXDuo/App/app_netxduo.c:465:20:Printf_IP_Address	80	static

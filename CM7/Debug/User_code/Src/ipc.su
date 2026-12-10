@@ -1,3 +1,3 @@
-../User_code/Src/ipc.c:13:6:IPC_Thread	88	static,ignoring_inline_asm
-../User_code/Src/ipc.c:36:6:process_ipc_event	16	static
-../User_code/Src/ipc.c:72:6:signal_ipc_event	8	static
+../User_code/Src/ipc.c:16:6:IPC_Thread	88	static,ignoring_inline_asm
+../User_code/Src/ipc.c:39:13:process_ipc_event	16	static
+../User_code/Src/ipc.c:77:6:signal_ipc_event	8	static

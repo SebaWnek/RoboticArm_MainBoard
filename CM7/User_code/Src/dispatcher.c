@@ -5,8 +5,10 @@
 #include "udp.h"
 #include "motors.h"
 #include "pid.h"
+#include "string_send.h"
+#include "kinematics.h"
 
-void invoke(message_data_t *message);
+static void invoke(message_data_t *message);
 
 /**
  * @brief  Dispatcher thread entry. Dispatches messages received from the UDP socket to the appropriate handler.
@@ -41,7 +43,7 @@ void emergency_invoke(message_data_t *message)
  * @param message: Pointer to the message data.
  * @retval none
  */
-void invoke(message_data_t *message)
+static void invoke(message_data_t *message)
 {
 	switch (message->function_code)
 	{
@@ -72,8 +74,12 @@ void invoke(message_data_t *message)
 		case PID_SET_SETPOINT_ALL:
 			pid_set_setpoint_all(message);
 			break;
+		case KINEMATICS_SET_TARGET_POSITION:
+			kinematics_set_target_position(message);
+			break;
 		default:
 			DEBUG_PRINTF("Unknown function code: %d\n", message->function_code);
+			send_error_message("Unknown function code\n", sizeof("Unknown function code\n") - 1U);
 			uint8_t return_message[2] = {(uint8_t)UNKNOWN_FUNCTION, message->function_code};
 			Udp_Send(return_message, sizeof(return_message));
 			break;

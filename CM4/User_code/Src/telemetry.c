@@ -14,7 +14,7 @@
 // @TODO: Expand when more data available
 uint32_t telemetry_data[5] = {0}; // Telemetry data for each axis
 
-void gather_data();
+static void gather_data(void);
 
 void telemetry_send()
 {
@@ -29,7 +29,7 @@ void telemetry_send()
 	signal_ipc_event(); // Signal CM7 that telemetry data is ready
 }
 
-void gather_data()
+static void gather_data(void)
 {
 	for (uint8_t i = 0; i < 5; i++)
 		{

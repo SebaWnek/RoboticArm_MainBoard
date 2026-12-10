@@ -10,6 +10,6 @@
 
 #include <stdint.h>
 
-void telemetry_send(void);
+void telemetry_send(uint32_t *data);
 
 #endif /* INC_TELEMETRY_H_ */

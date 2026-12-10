@@ -18,6 +18,8 @@ static void send_text_to_pc(uint32_t command, const char *text, uint8_t length)
 	if ((length > capacity) || ((text == NULL) && (length != 0U)))
 	{
 		DEBUG_PRINTF("CM4: Invalid PC message length or data pointer.\n");
+		send_error_message("CM4: Invalid PC message length or data pointer.\n",
+				sizeof("CM4: Invalid PC message length or data pointer.\n") - 1U);
 		return;
 	}
 
@@ -31,12 +33,13 @@ static void send_text_to_pc(uint32_t command, const char *text, uint8_t length)
 	signal_ipc_event();
 }
 
-void send_info_to_pc(const char *text, uint8_t length)
+void send_info_message(const char *text, uint8_t length)
 {
 	send_text_to_pc(CMD_WRITE_INFO, text, length);
 }
 
-void send_error_to_pc(const char *text, uint8_t length)
+void send_error_message(const char *text, uint8_t length)
 {
 	send_text_to_pc(CMD_WRITE_ERROR, text, length);
 }
+

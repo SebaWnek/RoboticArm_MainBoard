@@ -48,7 +48,8 @@ User_code/Src/udp.o: ../User_code/Src/udp.c \
  ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/string_send.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp.h:
 ../../Middlewares/ST/netxduo/common/inc/nx_api.h:
 ../../Middlewares/ST/threadx/ports/cortex_m7/gnu/inc/tx_port.h:
@@ -100,4 +101,5 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp
 ../../Drivers/BSP/STM32H7xx_Nucleo/stm32h7xx_nucleo_errno.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:
-C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/string_send.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h:

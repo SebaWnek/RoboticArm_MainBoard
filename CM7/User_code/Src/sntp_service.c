@@ -3,6 +3,7 @@
 #include "nxd_dns.h"
 #include "nxd_sntp_client.h"
 #include "main.h"
+#include "string_send.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -52,6 +53,15 @@ UINT UserCode_SNTP_Start(NX_IP *ip_ptr, NX_PACKET_POOL *packet_pool_ptr)
          (server_address >> 16) & 0xFFU,
          (server_address >> 8) & 0xFFU,
          server_address & 0xFFU);
+#ifdef DEBUG
+  char info_message[40];
+  int info_length = snprintf(info_message, sizeof(info_message), "SNTP server resolved: %lu.%lu.%lu.%lu\n",
+         (server_address >> 24) & 0xFFU,
+         (server_address >> 16) & 0xFFU,
+         (server_address >> 8) & 0xFFU,
+         server_address & 0xFFU);
+  if (info_length > 0) DEBUG_SEND_INFO_MESSAGE(info_message, (size_t)info_length);
+#endif
 
   status = nx_sntp_client_create(&sntp_client,
                                 ip_ptr,
@@ -86,6 +96,7 @@ UINT UserCode_SNTP_Start(NX_IP *ip_ptr, NX_PACKET_POOL *packet_pool_ptr)
 
   sntp_started = 1U;
   DEBUG_PRINTF("SNTP client started; waiting for the first valid time response\n");
+  DEBUG_SEND_INFO_MESSAGE("SNTP client started; waiting for the first valid time response\n", sizeof("SNTP client started; waiting for the first valid time response\n") - 1U);
   return NX_SUCCESS;
 }
 
@@ -208,18 +219,21 @@ static VOID SNTP_Time_Update_Notify(NX_SNTP_TIME_MESSAGE *time_message,
   if (status != NX_SUCCESS)
   {
 	  DEBUG_PRINTF("SNTP time is outside the supported RTC calendar range\n");
+	  send_error_message("SNTP time is outside the supported RTC calendar range\n", sizeof("SNTP time is outside the supported RTC calendar range\n") - 1U);
     return;
   }
 
   if (HAL_RTC_SetTime(&hrtc, &rtc_time, RTC_FORMAT_BIN) != HAL_OK)
   {
 	  DEBUG_PRINTF("Failed to set RTC time from SNTP\n");
+	  send_error_message("Failed to set RTC time from SNTP\n", sizeof("Failed to set RTC time from SNTP\n") - 1U);
     return;
   }
 
   if (HAL_RTC_SetDate(&hrtc, &rtc_date, RTC_FORMAT_BIN) != HAL_OK)
   {
 	  DEBUG_PRINTF("Failed to set RTC date from SNTP\n");
+	  send_error_message("Failed to set RTC date from SNTP\n", sizeof("Failed to set RTC date from SNTP\n") - 1U);
     return;
   }
 
@@ -230,4 +244,12 @@ static VOID SNTP_Time_Update_Notify(NX_SNTP_TIME_MESSAGE *time_message,
          (unsigned int)rtc_time.Hours,
          (unsigned int)rtc_time.Minutes,
          (unsigned int)rtc_time.Seconds);
+#ifdef DEBUG
+  char info_message[48];
+  int info_length = snprintf(info_message, sizeof(info_message), "RTC synchronized to UTC: %04u-%02u-%02u %02u:%02u:%02u\n",
+         (unsigned int)(2000U + rtc_date.Year), (unsigned int)rtc_date.Month,
+         (unsigned int)rtc_date.Date, (unsigned int)rtc_time.Hours,
+         (unsigned int)rtc_time.Minutes, (unsigned int)rtc_time.Seconds);
+  if (info_length > 0) DEBUG_SEND_INFO_MESSAGE(info_message, (size_t)info_length);
+#endif
 }

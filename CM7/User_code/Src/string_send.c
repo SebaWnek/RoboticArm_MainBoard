@@ -40,3 +40,13 @@ void send_text_message(uint8_t function_code, const char *text, size_t length)
 		DEBUG_PRINTF("G7: Text message UDP send failed: %u\n", status);
 	}
 }
+
+void send_info_message(const char *text, size_t length)
+{
+	send_text_message(INFO_MESSAGE, text, length);
+}
+
+void send_error_message(const char *text, size_t length)
+{
+	send_text_message(ERROR_MESSAGE, text, length);
+}

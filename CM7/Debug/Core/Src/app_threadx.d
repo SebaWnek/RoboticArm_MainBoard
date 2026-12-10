@@ -46,9 +46,10 @@ Core/Src/app_threadx.o: ../Core/Src/app_threadx.c \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/test.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/ipc.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/ipc.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/kinematics.h
 ../Core/Inc/app_threadx.h:
 ../../Middlewares/ST/threadx/common/inc/tx_api.h:
 ../../Middlewares/ST/threadx/ports/cortex_m7/gnu/inc/tx_port.h:
@@ -97,6 +98,7 @@ Core/Src/app_threadx.o: ../Core/Src/app_threadx.c \
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/helpers.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/test.h:
-C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/ipc.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/kinematics.h:

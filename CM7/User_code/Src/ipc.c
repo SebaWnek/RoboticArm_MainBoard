@@ -8,10 +8,10 @@
 #include "udp_protocol.h"
 #include "string_send.h"
 #include <string.h>
+#include "kinematics.h"
 
-TX_SEMAPHORE ipc_semaphore;
 
-void process_ipc_event(uint32_t command, uint32_t *data);
+static void process_ipc_event(uint32_t command, uint32_t *data);
 
 VOID IPC_Thread(ULONG empty)
 {
@@ -36,7 +36,7 @@ VOID IPC_Thread(ULONG empty)
 	}
 }
 
-void process_ipc_event(uint32_t command, uint32_t *data)
+static void process_ipc_event(uint32_t command, uint32_t *data)
 {
 	// Handle the command and data as needed
 	switch (command)
@@ -47,15 +47,18 @@ void process_ipc_event(uint32_t command, uint32_t *data)
 			DEBUG_PRINTF("G7: Log data: %.*s\n",
 					(int)sizeof(data),
 					(const char *)data);
+			DEBUG_SEND_INFO_MESSAGE((const char *)data, UDP_PROTOCOL_TEXT_SIZE);
 			Udp_Send((uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t));
 			HAL_UART_Transmit(&huart4, (uint8_t *)data, SHARED_DATA_SIZE * sizeof(uint32_t), HAL_MAX_DELAY);
 			DEBUG_PRINTF("G7: Sent log data to C0 and PC: %.*s\n",
 					(int)sizeof(data),
 					(const char *)data);
+			DEBUG_SEND_INFO_MESSAGE("G7: Sent log data to C0 and PC\n", sizeof("G7: Sent log data to C0 and PC\n") - 1U);
 			break;
 		case CMD_TELEMETRY:
 			// Process the telemetry command
-			telemetry_send(); // Send telemetry data to PC
+			telemetry_send(data); // Send telemetry data to PC
+			set_current_angles(data); // Update current angles from telemetry data
 			// DEBUG_PRINTF("G7: Sent telemetry data to PC\n");
 			break;
 		case CMD_WRITE_INFO:

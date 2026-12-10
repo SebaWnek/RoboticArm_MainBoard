@@ -1,0 +1,14 @@
+../User_code/Src/kinematics.c:41:13:angles_from_int	2
+../User_code/Src/kinematics.c:51:13:angles_to_int	2
+../User_code/Src/kinematics.c:62:13:calculate_forward_kinematics	1
+../User_code/Src/kinematics.c:90:13:calculate_inverse_kinematics	1
+../User_code/Src/kinematics.c:108:6:set_target_position	3
+../User_code/Src/kinematics.c:119:6:set_current_angles	2
+../User_code/Src/kinematics.c:127:6:get_current_position	3
+../User_code/Src/kinematics.c:139:6:get_target_angles	2
+../User_code/Src/kinematics.c:147:8:get_deviation_position	1
+../User_code/Src/kinematics.c:156:8:get_deviation_angle	1
+../User_code/Src/kinematics.c:163:16:kinematics_target_reached	7
+../User_code/Src/kinematics.c:196:6:kinematics_thread_entry	2
+../User_code/Src/kinematics.c:221:6:kinematics_set_target_position	4
+../User_code/Src/kinematics.c:247:16:validate_position	1

@@ -36,7 +36,8 @@ User_code/Src/ipc.o: ../User_code/Src/ipc.c \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/shared_memory.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/motors.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/pid.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/pid.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/message_sender.h
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/ipc.h:
 ../../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
 ../Core/Inc/stm32h7xx_hal_conf.h:
@@ -75,3 +76,4 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/shared_mem
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/motors.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/pid.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM4/User_code/Inc/message_sender.h:

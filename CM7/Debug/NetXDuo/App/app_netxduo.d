@@ -57,7 +57,9 @@ NetXDuo/App/app_netxduo.o: ../NetXDuo/App/app_netxduo.c \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_printf.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/sntp_service.h \
  C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp.h \
- C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/string_send.h
 ../NetXDuo/App/app_netxduo.h:
 ../../Middlewares/ST/netxduo/common/inc/nx_api.h:
 ../../Middlewares/ST/threadx/ports/cortex_m7/gnu/inc/tx_port.h:
@@ -119,3 +121,5 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/Shared/Inc/debug_prin
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/sntp_service.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp.h:
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/dispatcher.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/udp_protocol.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/H7/MainBoard/CM7/User_code/Inc/string_send.h:

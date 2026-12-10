@@ -2,3 +2,4 @@
 ../User_code/Src/pid.c:20:6:pid_disable	8	static,ignoring_inline_asm
 ../User_code/Src/pid.c:27:6:pid_set_setpoint	16	static,ignoring_inline_asm
 ../User_code/Src/pid.c:36:6:pid_set_setpoint_all	24	static,ignoring_inline_asm
+../User_code/Src/pid.c:48:6:pid_set_setpoint_all_from_kinematics	24	static,ignoring_inline_asm

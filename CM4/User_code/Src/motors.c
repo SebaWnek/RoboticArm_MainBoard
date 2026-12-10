@@ -6,6 +6,7 @@
  */
 #include "motors.h"
 #include "main.h"
+#include "message_sender.h"
 
 #define AXIS_1 0U
 #define AXIS_2 1U
@@ -50,6 +51,7 @@ void motors_init(void)
 	if (TIM1->ARR != TIM8->ARR)
 	{
 		DEBUG_PRINTF("Warning: TIM1 and TIM8 ARR values are not equal.\n");
+		send_error_message("Warning: TIM1 and TIM8 ARR values are not equal.\n", sizeof("Warning: TIM1 and TIM8 ARR values are not equal.\n") - 1U);
 		Error_Handler();
 	}
 	arr = TIM1->ARR; // Store the auto-reload value for later use in speed calculations
@@ -58,8 +60,9 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 {
 	if(speed > 100)
 	{
-		return; // Invalid speed value, do nothing
 		DEBUG_PRINTF("Error: Speed value out of range (0-100).\n");
+		send_error_message("Error: Speed value out of range (0-100).\n", sizeof("Error: Speed value out of range (0-100).\n") - 1U);
+		return; // Invalid speed value, do nothing
 	}
 
 	uint32_t ccr_value = ((arr + 1 )* speed) / 100; // Calculate the CCR value based on the desired speed percentage
@@ -96,6 +99,7 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 			else 
 			{
 				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+				send_error_message("Error: Invalid direction value (0-1).\n", sizeof("Error: Invalid direction value (0-1).\n") - 1U);
 			}
 			break;
 
@@ -129,6 +133,7 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 			else 
 			{
 				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+				send_error_message("Error: Invalid direction value (0-1).\n", sizeof("Error: Invalid direction value (0-1).\n") - 1U);
 			}
 			break;
 
@@ -162,6 +167,7 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 			else 
 			{
 				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+				send_error_message("Error: Invalid direction value (0-1).\n", sizeof("Error: Invalid direction value (0-1).\n") - 1U);
 			}
 			break;
 
@@ -195,10 +201,12 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 			else
 			{
 				DEBUG_PRINTF("Error: Invalid direction value (0-1).\n");
+				send_error_message("Error: Invalid direction value (0-1).\n", sizeof("Error: Invalid direction value (0-1).\n") - 1U);
 			}
 			break;
 			default:
 				DEBUG_PRINTF("Error: Invalid axis value (0-3).\n");
+				send_error_message("Error: Invalid axis value (0-3).\n", sizeof("Error: Invalid axis value (0-3).\n") - 1U);
 				break;
 	}
 }

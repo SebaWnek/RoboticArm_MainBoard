@@ -43,3 +43,15 @@ void pid_set_setpoint_all(message_data_t *message)
 	__DMB();
 	signal_ipc_event();
 }
+
+
+void pid_set_setpoint_all_from_kinematics(uint16_t setpoints[5])
+{
+	ipc_data.cm7_to_cm4.command = CMD_SET_PID_SETPOINT_ALL;
+	for (int i = 0; i < 5; i++)
+	{
+		ipc_data.cm7_to_cm4.data[i] = setpoints[i];
+	}
+	__DMB();
+	signal_ipc_event();
+}

@@ -3,6 +3,8 @@
 #include "pid.h"
 #include "ipc.h"
 #include "shared_memory.h"
+#include "message_sender.h"
+#include <stdio.h>
 
 FDCAN_TxHeaderTypeDef   TxHeader;
 FDCAN_RxHeaderTypeDef   RxHeader;
@@ -10,7 +12,7 @@ uint8_t               	TxData[64];
 uint8_t               	RxData[64];
 int indx = 0;
 
-void transmit_message();
+static void transmit_message(void);
 static void write_text_message_to_cm7(const uint8_t *buffer, uint32_t command);
 
 void fdcan_init()
@@ -45,7 +47,7 @@ void transmit_request(uint8_t *request_data, uint8_t request_data_length)
 	transmit_message();
 }
 
-void transmit_message()
+static void transmit_message(void)
 {
 	if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &TxHeader, TxData) != HAL_OK)
 	{
@@ -89,5 +91,8 @@ void process_received_message()
 		default:
 			// Unknown message ID, handle error
 			DEBUG_PRINTF("G4: Unknown FDCAN message ID: 0x%03X\n", (unsigned int)RxHeader.Identifier);
+			char error_message[40];
+			int error_length = snprintf(error_message, sizeof(error_message), "G4: Unknown FDCAN message ID: 0x%03X\n", (unsigned int)RxHeader.Identifier);
+			if (error_length > 0) send_error_message(error_message, (uint8_t)error_length);
 	}
 }

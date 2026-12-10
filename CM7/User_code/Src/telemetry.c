@@ -14,21 +14,21 @@
 
 static telemetry_data_t telemetry_data = {0};
 
-static void gather_data(void)
+static void gather_data(uint32_t *data)
 {
 	__DMB();
 	for (uint8_t i = 0; i < 5; i++)
 	{
-		telemetry_data.axis_positions[i] = (uint16_t)ipc_data.cm4_to_cm7.data[i];
+		telemetry_data.axis_positions[i] = (uint16_t)data[i];
 	}
 	// @TODO: Gather additional telemetry from CM7 peripherals.
 }
 
-void telemetry_send(void)
+void telemetry_send(uint32_t *data)
 {
 	message_data_t message_data = {0};
 
-	gather_data();
+	gather_data(data);
 	message_data.function_code = TELEMETRY;
 	message_data.data.telemetry_data = telemetry_data;
 

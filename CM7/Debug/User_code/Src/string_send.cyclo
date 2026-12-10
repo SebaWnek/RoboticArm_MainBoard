@@ -1,0 +1,3 @@
+../User_code/Src/string_send.c:7:6:send_text_message	8
+../User_code/Src/string_send.c:44:6:send_info_message	1
+../User_code/Src/string_send.c:49:6:send_error_message	1

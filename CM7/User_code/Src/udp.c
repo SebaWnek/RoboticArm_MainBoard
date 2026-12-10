@@ -1,5 +1,8 @@
 #include "udp.h"
 #include "main.h"
+#include "string_send.h"
+#include "udp_protocol.h"
+#include <stdio.h>
 
 NX_UDP_SOCKET udp_socket;
 ULONG saved_destination_ip = 0U;
@@ -69,10 +72,31 @@ UINT Udp_SendToServer(const uint8_t *data,
                      (destination_ip >> 8) & 0xFFU,
                      destination_ip & 0xFFU,
                      destination_port);
+
+                     // No need to log INFO_MESSAGE or ERROR_MESSAGE packets, as there would be too many unnecessary logs generated.
+/*
+#ifdef DEBUG
+        // Text-message sends use this transport too; forwarding their own
+        // success log would recursively generate more text-message sends.
+        if (!((length == UDP_PROTOCOL_MESSAGE_SIZE) &&
+              ((data[0] == INFO_MESSAGE) || (data[0] == ERROR_MESSAGE))))
+        {
+            char info_message[48];
+            int info_length = snprintf(info_message, sizeof(info_message), "UDP packet sent to %lu.%lu.%lu.%lu:%u\n",
+                                       (destination_ip >> 24) & 0xFFU,
+                                       (destination_ip >> 16) & 0xFFU,
+                                       (destination_ip >> 8) & 0xFFU,
+                                       destination_ip & 0xFFU,
+                                       destination_port);
+            if (info_length > 0) DEBUG_SEND_INFO_MESSAGE(info_message, (size_t)info_length);
+        }
+#endif 
+*/
     }
     else
     {
         DEBUG_PRINTF("UDP packet send failed: %u\n", ret);
+        // No need to log to PC, as it failed anyway, so it would not be able to send the log message. However, it is still logged to the debug console for troubleshooting.    
     }
 
     return ret;

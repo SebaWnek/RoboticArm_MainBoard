@@ -1,4 +1,4 @@
-../NetXDuo/App/app_netxduo.c:79:6:MX_NetXDuo_Init	13
-../NetXDuo/App/app_netxduo.c:227:13:ip_address_change_notify_callback	1
-../NetXDuo/App/app_netxduo.c:243:13:nx_app_thread_entry	21
-../NetXDuo/App/app_netxduo.c:453:20:Printf_IP_Address	1
+../NetXDuo/App/app_netxduo.c:81:6:MX_NetXDuo_Init	13
+../NetXDuo/App/app_netxduo.c:229:13:ip_address_change_notify_callback	1
+../NetXDuo/App/app_netxduo.c:245:13:nx_app_thread_entry	21
+../NetXDuo/App/app_netxduo.c:465:20:Printf_IP_Address	2

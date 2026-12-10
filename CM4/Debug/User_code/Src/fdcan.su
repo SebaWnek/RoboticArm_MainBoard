@@ -1,4 +1,5 @@
-../User_code/Src/fdcan.c:15:6:fdcan_init	8	static
-../User_code/Src/fdcan.c:38:6:transmit_request	16	static
-../User_code/Src/fdcan.c:47:6:transmit_message	8	static
-../User_code/Src/fdcan.c:56:6:process_received_message	80	static,ignoring_inline_asm
+../User_code/Src/fdcan.c:18:6:fdcan_init	8	static
+../User_code/Src/fdcan.c:41:6:transmit_request	16	static
+../User_code/Src/fdcan.c:50:6:transmit_message	8	static
+../User_code/Src/fdcan.c:59:13:write_text_message_to_cm7	32	static,ignoring_inline_asm
+../User_code/Src/fdcan.c:74:6:process_received_message	128	static

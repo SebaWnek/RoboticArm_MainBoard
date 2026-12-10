@@ -34,6 +34,8 @@
 #include "udp.h"
 #include "dispatcher.h"
 #include "string.h"
+#include "string_send.h"
+#include <stdio.h>
 
 /* USER CODE END Includes */
 
@@ -300,6 +302,7 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 	UINT sender_port;
 
 	DEBUG_PRINTF("Polling for DHCP address...\n");
+	DEBUG_SEND_INFO_MESSAGE("Polling for DHCP address...\n", sizeof("Polling for DHCP address...\n") - 1U);
 	for (;;)
 	{
 		ret = nx_ip_address_get(&NetXDuoEthIpInstance, &ip_address, &network_mask);
@@ -319,10 +322,12 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 		if ((dhcp_wait_seconds % 5U) == 0U)
 		{
 			DEBUG_PRINTF("Still waiting for DHCP lease (%lu s)\n", dhcp_wait_seconds);
+			DEBUG_SEND_INFO_MESSAGE("Still waiting for DHCP lease\n", sizeof("Still waiting for DHCP lease\n") - 1U);
 		}
 	}
 
 	DEBUG_PRINTF("DHCP address acquired: ");
+	DEBUG_SEND_INFO_MESSAGE("DHCP address acquired: ", sizeof("DHCP address acquired: ") - 1U);
 	Printf_IP_Address(ip_address);
 
 	ret = UserCode_SNTP_Start(&NetXDuoEthIpInstance, &NxAppPool);
@@ -353,6 +358,7 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 	}
 
 	DEBUG_PRINTF("UDP server listening on port %u\n", UDP_SERVER_PORT);
+	DEBUG_SEND_INFO_MESSAGE("UDP server listening\n", sizeof("UDP server listening\n") - 1U);
 
 	while (1)
 	{
@@ -379,6 +385,7 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 							 (sender_ip >> 8) & 0xFFU,
 							 sender_ip & 0xFFU,
 							 sender_port);
+				DEBUG_SEND_INFO_MESSAGE("Captured UDP peer\n", sizeof("Captured UDP peer\n") - 1U);
 			}
 			else
 			{
@@ -392,10 +399,12 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 			if (ret != NX_SUCCESS)
 			{
 				DEBUG_PRINTF("UDP packet length query failed: %u\n", ret);
+				send_error_message("UDP packet length query failed\n", sizeof("UDP packet length query failed\n") - 1U);
 			}
 			else if (packet_length == 0U)
 			{
 				DEBUG_PRINTF("Received empty UDP packet\n");
+				send_error_message("Received empty UDP packet\n", sizeof("Received empty UDP packet\n") - 1U);
 				// Sent NACK to indicate that the packet was empty and not processed.
 				Udp_Send((const uint8_t[]){NACK}, 1U);
 			}
@@ -403,11 +412,13 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 			{
 				message_data_t message_data = {0};
 				DEBUG_PRINTF("UDP packet received (%lu bytes)\n", packet_length);
+				DEBUG_SEND_INFO_MESSAGE("UDP packet received\n", sizeof("UDP packet received\n") - 1U);
 				uint8_t function_code = packet->nx_packet_prepend_ptr[0];
 
 				if (packet_length > sizeof message_data)
 				{
 					DEBUG_PRINTF("UDP message too long: %lu\n", packet_length);
+					send_error_message("UDP message too long\n", sizeof("UDP message too long\n") - 1U);
 				}
 				else
 				{
@@ -425,6 +436,7 @@ static VOID nx_app_thread_entry (ULONG thread_input)
 						if (ret != TX_SUCCESS)
 						{
 							DEBUG_PRINTF("Dispatcher queue send failed: %u\n", ret);
+							send_error_message("Dispatcher queue send failed\n", sizeof("Dispatcher queue send failed\n") - 1U);
 						}
 					}
 				}
@@ -457,5 +469,12 @@ static inline void Printf_IP_Address(ULONG ip_address)
 				 (ip_address >> 16) & 0xFF,
 				 (ip_address >> 8) & 0xFF,
 				 ip_address & 0xFF);
+#ifdef DEBUG
+	char info_message[32];
+	int info_length = snprintf(info_message, sizeof(info_message), "IP Address: %lu.%lu.%lu.%lu\n",
+							 (ip_address >> 24) & 0xFF, (ip_address >> 16) & 0xFF,
+							 (ip_address >> 8) & 0xFF, ip_address & 0xFF);
+	if (info_length > 0) DEBUG_SEND_INFO_MESSAGE(info_message, (size_t)info_length);
+#endif
 }
 /* USER CODE END 2 */

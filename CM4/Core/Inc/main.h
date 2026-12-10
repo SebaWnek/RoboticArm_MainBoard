@@ -95,6 +95,8 @@ void MX_UART4_Init(void);
 #define MOTOR_4_1_GPIO_Port GPIOC
 #define MOTOR_4_2_Pin GPIO_PIN_9
 #define MOTOR_4_2_GPIO_Port GPIOC
+#define LED_YELLOW_Pin GPIO_PIN_1
+#define LED_YELLOW_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 #define ALARM_OUT_Pin GPIO_PIN_14

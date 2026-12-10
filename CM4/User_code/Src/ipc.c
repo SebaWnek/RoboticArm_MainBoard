@@ -5,6 +5,8 @@
 #include "string.h"
 #include "debug_printf.h"
 #include "pid.h"
+#include "message_sender.h"
+#include <stdio.h>
 
 uint32_t command = CMD_NONE; // Variable to hold the command received from CM7
 uint32_t data[SHARED_DATA_SIZE] = {0}; // Array to hold the data received from CM7
@@ -68,6 +70,9 @@ void process_ipc_event(void)
 		default:
 			// Unknown command, handle error
 			DEBUG_PRINTF("G4: Unknown IPC command: %d\n", (int)command);
+			char error_message[32];
+			int error_length = snprintf(error_message, sizeof(error_message), "G4: Unknown IPC command: %d\n", (int)command);
+			if (error_length > 0) send_error_message(error_message, (uint8_t)error_length);
 			break;
 	}
 	memset(data, 0, sizeof(data)); // Clear the data array after processing

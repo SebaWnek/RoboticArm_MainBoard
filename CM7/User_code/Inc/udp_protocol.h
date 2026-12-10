@@ -26,7 +26,8 @@ typedef enum
 	PID_SET_SETPOINT_ALL = 0x4D, // 'M'
 	TELEMETRY = 0x4E, // 'N'
 	INFO_MESSAGE = 0x4F, // 'O'
-	ERROR_MESSAGE = 0x50 // 'P'
+	ERROR_MESSAGE = 0x50, // 'P'
+	KINEMATICS_SET_TARGET_POSITION = 0x51 // 'Q'
 } function_code_t;
 
 typedef enum
@@ -81,6 +82,20 @@ typedef struct
 	char text[UDP_PROTOCOL_TEXT_SIZE];
 } error_message_data_t;
 
+typedef enum
+{
+	KINEMATICS_PRECISION_COARSE = 0U,
+	KINEMATICS_PRECISION_MEDIUM = 1U,
+	KINEMATICS_PRECISION_FINE = 2U
+} kinematics_precision_t;
+
+typedef struct
+{
+	float position[3];
+	float orientation[2];
+	kinematics_precision_t precision;
+} kinematics_set_target_position_data_t;
+
 typedef struct
 {
 	uint8_t function_code;
@@ -96,9 +111,12 @@ typedef struct
 		telemetry_data_t telemetry_data;
 		info_message_data_t info_message_data;
 		error_message_data_t error_message_data;
+		kinematics_set_target_position_data_t kinematics_set_target_position_data;
 	} data;
 } message_data_t;
 
+_Static_assert(sizeof(kinematics_set_target_position_data_t) == 24U,
+               "kinematics payload must contain five floats and one precision value");
 _Static_assert(sizeof(message_data_t) == UDP_PROTOCOL_MESSAGE_SIZE,
                "message_data_t must match the UDP protocol message size");
 _Static_assert(offsetof(message_data_t, function_code) == 0U,
