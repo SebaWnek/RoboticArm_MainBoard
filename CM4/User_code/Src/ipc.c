@@ -38,10 +38,12 @@ void process_ipc_event(void)
 			break;
 		case CMD_STOP_MOTORS:
 			// Process the stop motors command
+			pid_disable(); // Disable PID control before stopping motors
 			motors_stop();
 			break;
 		case CMD_DISABLE_MOTORS:
 			// Process the disable motors command
+			pid_disable(); // Disable PID control before disabling motors
 			motors_disable();
 			break;
 		case CMD_INIT_MOTORS:

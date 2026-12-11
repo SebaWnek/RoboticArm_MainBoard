@@ -30,6 +30,7 @@
 
 uint32_t arr = 9599; // Will be read later anyway
 uint8_t axis_direction[4] = {LEFT, LEFT, LEFT, LEFT}; // Default direction for all axes is LEFT
+uint8_t max_speed = 100; // Maximum speed value (0-100)
 
 void motors_init(void)
 {
@@ -63,6 +64,12 @@ void motors_set_speed(uint8_t axis, uint8_t direction, uint8_t speed)
 		DEBUG_PRINTF("Error: Speed value out of range (0-100).\n");
 		send_error_message("Error: Speed value out of range (0-100).\n", sizeof("Error: Speed value out of range (0-100).\n") - 1U);
 		return; // Invalid speed value, do nothing
+	}
+
+	if(speed > max_speed)
+	{
+		// No error as with PID this might happen many times a second, just limit the speed to max_speed
+		speed = max_speed; // Limit speed to max_speed
 	}
 
 	uint32_t ccr_value = ((arr + 1 )* speed) / 100; // Calculate the CCR value based on the desired speed percentage
@@ -234,4 +241,15 @@ void motors_disable()
 	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_2);
 	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_3);
 	HAL_TIM_PWM_Stop(&htim8, TIM_CHANNEL_4);
+}
+
+void motors_set_max_speed(uint8_t speed)
+{
+	if(speed > 100)
+	{
+		DEBUG_PRINTF("Error: Max speed value out of range (0-100).\n");
+		send_error_message("Error: Max speed value out of range (0-100).\n", sizeof("Error: Max speed value out of range (0-100).\n") - 1U);
+		return; // Invalid speed value, do nothing
+	}
+	max_speed = speed;
 }

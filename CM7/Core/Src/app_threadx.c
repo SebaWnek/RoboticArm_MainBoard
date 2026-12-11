@@ -73,6 +73,7 @@ TX_QUEUE dispatcher_queue;
 TX_QUEUE kinematics_queue;
 TX_SEMAPHORE kinematics_semaphore;
 TX_SEMAPHORE ipc_semaphore;
+TX_EVENT_FLAGS_GROUP kinematics_event_flags;
 ULONG dispatcher_queue_buffer[DISPATCHER_QUEUE_SIZE / sizeof(ULONG)];
 ULONG kinematics_queue_buffer[KINEMATICS_MESSAGE_SIZE_WORDS * KINEMATICS_QUEUE_COUNT];
 uint8_t led_thread_stack[LED_THREAD_STACK_SIZE];
@@ -99,6 +100,12 @@ UINT App_ThreadX_Init(VOID *memory_ptr)
   /* USER CODE END App_ThreadX_MEM_POOL */
 
   /* USER CODE BEGIN App_ThreadX_Init */
+  ret = tx_event_flags_create(&kinematics_event_flags, "Kinematics Event Flags");
+  if (ret != TX_SUCCESS)
+  {
+	return ret;
+  }
+
   ret = tx_semaphore_create(&ipc_semaphore, "IPC Semaphore", 0);
   if (ret != TX_SUCCESS)
   {

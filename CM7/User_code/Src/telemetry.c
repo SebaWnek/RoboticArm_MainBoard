@@ -11,6 +11,7 @@
 #include "udp.h"
 #include "debug_printf.h"
 #include "stm32h7xx_hal.h"
+#include "kinematics.h"
 
 static telemetry_data_t telemetry_data = {0};
 
@@ -20,6 +21,16 @@ static void gather_data(uint32_t *data)
 	for (uint8_t i = 0; i < 5; i++)
 	{
 		telemetry_data.axis_positions[i] = (uint16_t)data[i];
+	}
+	for (uint8_t i = 0; i < 3; i++)
+	{
+		telemetry_data.current_position[i] = (float)current_position[i];
+		telemetry_data.target_position[i] = (float)target_position[i];
+	}
+	for (uint8_t i = 0; i < 2; i++)
+	{
+		telemetry_data.current_orientation[i] = (float)current_orientation[i];
+		telemetry_data.target_orientation[i] = (float)target_orientation[i];
 	}
 	// @TODO: Gather additional telemetry from CM7 peripherals.
 }

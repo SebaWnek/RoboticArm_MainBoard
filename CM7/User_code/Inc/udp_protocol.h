@@ -27,7 +27,10 @@ typedef enum
 	TELEMETRY = 0x4E, // 'N'
 	INFO_MESSAGE = 0x4F, // 'O'
 	ERROR_MESSAGE = 0x50, // 'P'
-	KINEMATICS_SET_TARGET_POSITION = 0x51 // 'Q'
+	KINEMATICS_SET_TARGET_POSITION = 0x51, // 'Q'
+	MOTORS_SET_MAX_SPEED = 0x52, // 'R'
+	KINEMATICS_STOP = 0x53, // 'S'
+	KINEMATICS_START = 0x54 // 'T'
 } function_code_t;
 
 typedef enum
@@ -69,6 +72,10 @@ typedef struct
 typedef struct
 {
 	uint16_t axis_positions[5];
+	float current_position[3];
+	float current_orientation[2];
+	float target_position[3];
+	float target_orientation[2];
 	// @TODO: Expand when more data available
 } telemetry_data_t;
 
@@ -98,6 +105,11 @@ typedef struct
 
 typedef struct
 {
+	uint8_t speed;
+} motors_set_max_speed_data_t;
+
+typedef struct
+{
 	uint8_t function_code;
 	uint8_t emergency_flag;
 	uint8_t reserved[UDP_PROTOCOL_HEADER_SIZE - 2U];
@@ -112,6 +124,7 @@ typedef struct
 		info_message_data_t info_message_data;
 		error_message_data_t error_message_data;
 		kinematics_set_target_position_data_t kinematics_set_target_position_data;
+		motors_set_max_speed_data_t motors_set_max_speed_data;
 	} data;
 } message_data_t;
 

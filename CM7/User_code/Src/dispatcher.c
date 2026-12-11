@@ -54,6 +54,7 @@ static void invoke(message_data_t *message)
 			motors_set_speed(message);
 			break;
 		case MOTOR_STOP:
+			kinematics_stop();
 			motors_stop(message);
 			break;
 		case MOTOR_DISABLE:
@@ -76,6 +77,16 @@ static void invoke(message_data_t *message)
 			break;
 		case KINEMATICS_SET_TARGET_POSITION:
 			kinematics_set_target_position(message);
+			break;
+		case MOTORS_SET_MAX_SPEED:
+			motors_set_max_speed(message);
+			break;
+		case KINEMATICS_STOP:
+			kinematics_stop();
+			break;
+		case KINEMATICS_START:
+			pid_enable(); // Won't work if PID is disabled, so enable it first
+			kinematics_start();
 			break;
 		default:
 			DEBUG_PRINTF("Unknown function code: %d\n", message->function_code);

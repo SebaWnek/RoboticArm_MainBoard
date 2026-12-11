@@ -24,6 +24,7 @@
 #define L3 1.20
 #define L4 0.10
 
+ULONG event_flags;
 uint16_t current_angles[5] = {0};
 uint16_t target_angles[5] = {0};
 double current_position[3] = {0};
@@ -37,6 +38,12 @@ static void calculate_forward_kinematics(void);
 static void calculate_inverse_kinematics(void);
 static uint8_t kinematics_target_reached(kinematics_precision_t precision);
 static uint8_t validate_position(const kinematics_set_target_position_data_t *target);
+
+void kinematics_init(void)
+{
+	// Initialize the kinematics event flags to allow processing
+	tx_event_flags_set(&kinematics_event_flags, 0x01, TX_OR);
+}
 
 static void angles_from_int(uint16_t angles_int[5], double angles_double[5])
 {
@@ -122,7 +129,14 @@ void set_current_angles(uint32_t angles[5])
 	{
 		current_angles[i] = (uint16_t)angles[i];
 	}
-	tx_semaphore_put(&kinematics_semaphore);
+	UINT ret = tx_semaphore_ceiling_put(&kinematics_semaphore, 1);
+	// We ignore TX_CEILING_EXCEEDED because it means the semaphore is already at its ceiling, which is fine in this context.
+	if(ret != TX_SUCCESS && ret != TX_CEILING_EXCEEDED)
+	{
+		DEBUG_PRINTF("Kinematics semaphore put failed: %u\n", ret);
+		send_error_message("Kinematics semaphore put failed\n",
+				sizeof("Kinematics semaphore put failed\n") - 1U);
+	}
 }
 void get_current_position(double position[3], double orientation[2])
 {
@@ -196,10 +210,13 @@ static uint8_t kinematics_target_reached(kinematics_precision_t precision)
 VOID kinematics_thread_entry(ULONG empty)
 {
 	kinematics_set_target_position_data_t data;
+	kinematics_init(); // Initialize kinematics module
 	while (1)
 	{
+		tx_event_flags_get(&kinematics_event_flags, 0x01, TX_OR, &event_flags, TX_WAIT_FOREVER);
 		memset(&data, 0, sizeof(data));
 		tx_queue_receive(&kinematics_queue, &data, TX_WAIT_FOREVER);
+		tx_event_flags_get(&kinematics_event_flags, 0x01, TX_OR, &event_flags, TX_WAIT_FOREVER);
 		target_position[0] = data.position[0];
 		target_position[1] = data.position[1];
 		target_position[2] = data.position[2];
@@ -209,6 +226,7 @@ VOID kinematics_thread_entry(ULONG empty)
 		pid_set_setpoint_all_from_kinematics(target_angles);
 		while (1)
 		{
+			tx_event_flags_get(&kinematics_event_flags, 0x01, TX_OR, &event_flags, TX_WAIT_FOREVER);
 			if (kinematics_target_reached(data.precision))
 			{
 				break;
@@ -250,3 +268,14 @@ static uint8_t validate_position(const kinematics_set_target_position_data_t *ta
 	// @TODO: Implement validation logic for the position and orientation values.
 	return 1; // For now, always return valid
 }
+
+void kinematics_stop(void)
+{
+	tx_event_flags_set(&kinematics_event_flags, 0x00, TX_AND);
+}
+
+void kinematics_start(void)
+{
+	tx_event_flags_set(&kinematics_event_flags, 0x01, TX_OR);
+}
+

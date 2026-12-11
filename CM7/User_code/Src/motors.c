@@ -37,3 +37,12 @@ void motors_disable(message_data_t *message)
 	__DMB();
 	signal_ipc_event();
 }
+
+
+void motors_set_max_speed(message_data_t *message)
+{
+	ipc_data.cm7_to_cm4.data[0] = message->data.motors_set_max_speed_data.speed;
+	ipc_data.cm7_to_cm4.command = CMD_MOTORS_SET_MAX_SPEED;
+	__DMB();
+	signal_ipc_event();
+}

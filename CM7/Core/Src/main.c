@@ -230,7 +230,7 @@ Error_Handler();
   shared_memory_init();
   /* printf is retargeted to USART3 in _write(); initialize it before use. */
   MX_USART3_UART_Init();
-
+  
   HAL_GPIO_WritePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin, GPIO_PIN_SET);
   HAL_GPIO_WritePin(LED_RED_GPIO_Port, LED_RED_Pin, GPIO_PIN_SET);
   // HAL_GPIO_WritePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin, GPIO_PIN_SET);

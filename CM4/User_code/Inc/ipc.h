@@ -20,7 +20,8 @@ typedef enum
 	CMD_SET_PID_SETPOINT_ALL = 10,
 	CMD_TELEMETRY = 11,
 	CMD_WRITE_INFO = 12,
-	CMD_WRITE_ERROR = 13
+	CMD_WRITE_ERROR = 13,
+	CMD_MOTORS_SET_MAX_SPEED = 14
 } ipc_commands;
 
 void signal_ipc_event(void);
